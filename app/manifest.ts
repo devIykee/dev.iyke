@@ -1,8 +1,11 @@
 import type { MetadataRoute } from "next";
+import { getAllPersonaSettings } from "@/lib/data";
+import { siteTitleFrom } from "@/lib/personas";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const title = siteTitleFrom(await getAllPersonaSettings());
   return {
-    name: "Iyke — Developer · Motion · Writer",
+    name: title.replace(/^Iyke: /, "Iyke — "),
     short_name: "Iyke.dev",
     description:
       "The multi-disciplinary portfolio of Iyke: software engineering, motion design, and writing.",

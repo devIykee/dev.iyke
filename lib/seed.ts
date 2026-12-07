@@ -400,7 +400,7 @@ export const seedTagShowcases: TagShowcase[] = [
     id: "seed-show-secres",
     tag_slug: "security-research",
     intro_blurb:
-      "I audit EVM protocols, mostly launchpads and CDP engines on Robinhood Chain. Eleven bugs reported so far, seven of them High. Everything is verified on a fork or with a local Foundry test, never against live state, and reported privately before it goes anywhere else.",
+      "I audit EVM and Solana protocols. Everything is verified on a fork or with a local Foundry test, never against live state, and reported privately before it goes anywhere else.",
     // Left empty on purpose: every finding carries the "security-research" tag,
     // so this showcase populates itself. Use project_ids only to pin an item.
     project_ids: [],
