@@ -53,7 +53,7 @@ export default async function AdminPage() {
   if (client) {
     const [d, m, w, t, c, ht, ts, ps] = await Promise.all([
       client.from("dev_projects").select("*").order("created_at", { ascending: false }),
-      client.from("motion_projects").select("*").order("created_at", { ascending: false }),
+      client.from("motion_projects").select("*").order("sort_order", { ascending: true }),
       client.from("writer_posts").select("*").order("date", { ascending: false }),
       client.from("toolkit_items").select("*").order("sort_order", { ascending: true }),
       client.from("collaborations").select("*").order("sort_order", { ascending: true }),

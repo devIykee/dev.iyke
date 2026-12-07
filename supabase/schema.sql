@@ -35,6 +35,7 @@ create table if not exists public.motion_projects (
   youtube_id    text not null,
   thumbnail_url text,
   tags          text[] not null default '{}',
+  sort_order    integer not null default 0,
   created_at    timestamptz not null default now()
 );
 
@@ -65,6 +66,7 @@ create index if not exists motion_projects_tags_idx on public.motion_projects us
 alter table public.motion_projects add column if not exists provider text not null default 'youtube';
 alter table public.motion_projects add column if not exists privacy_hash text;
 alter table public.motion_projects add column if not exists source_url text;
+alter table public.motion_projects add column if not exists sort_order integer not null default 0;
 do $$
 begin
   if not exists (
@@ -259,7 +261,7 @@ values
     false,
     'Motion',
     'Motion',
-    'Demo videos of products I built for hackathons, including Oiko from the NEAR Hackathon 2026, and CT Life.'
+    'Videos of products I have built, from hackathon projects like Skimflow and Oiko to CT Life.'
   ),
   (
     'writer',

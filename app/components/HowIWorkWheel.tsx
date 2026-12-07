@@ -137,7 +137,7 @@ export default function HowIWorkWheel() {
       onPointerCancel={onPointerUp}
     >
       <h2 className="m-0 text-sm font-bold uppercase tracking-widest text-ink">
-        <span className="mr-2 text-accent">//</span> How I work
+        How I work
       </h2>
       <p className="m-0 mt-3 text-sm text-muted">The steps I run on every hunt.</p>
 

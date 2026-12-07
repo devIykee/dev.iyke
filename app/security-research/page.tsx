@@ -114,7 +114,6 @@ export default async function SecurityResearchPage() {
             <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
               <div className="flex flex-col gap-5 lg:col-span-7">
                 <h1 className="m-0 text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl md:text-5xl">
-                  <span className="mr-3 text-accent">//</span>
                   Security Research
                 </h1>
 
@@ -171,7 +170,7 @@ export default async function SecurityResearchPage() {
           >
             <header className="border-b border-border pb-4">
               <h2 className="m-0 text-h3 uppercase tracking-widest text-ink">
-                <span className="mr-2 text-accent">//</span> Findings
+                Findings
               </h2>
               <p className="m-0 mt-3 max-w-3xl text-sm leading-relaxed text-muted">
                 Audit and bounty work, each linking to the full writeup. Every

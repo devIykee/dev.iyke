@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin, readJson, parseTags } from "@/lib/admin-api";
 import { parseVideoUrl, youTubeThumb, type ParsedVideo } from "@/lib/video";
 import { revalidatePath } from "next/cache";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 const TABLE = "motion_projects";
 const X_COVER = "/video-covers/x.svg";
@@ -56,9 +57,19 @@ export async function GET() {
   const { data, error } = await guard.client
     .from(TABLE)
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("sort_order", { ascending: true });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ data });
+}
+
+async function nextOrder(client: SupabaseClient) {
+  const { data } = await client
+    .from(TABLE)
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (data?.sort_order ?? -1) + 1;
 }
 
 export async function POST(req: Request) {
@@ -73,6 +84,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: URL_ERROR }, { status: 400 });
   }
   const thumbnail_url = await resolveThumbnail(parsed, body.thumbnail_url);
+  const sort_order = await nextOrder(guard.client);
   const { data, error } = await guard.client
     .from(TABLE)
     .insert({
@@ -84,6 +96,7 @@ export async function POST(req: Request) {
       source_url: parsed.sourceUrl,
       thumbnail_url,
       tags: parseTags(body.tags),
+      sort_order,
     })
     .select()
     .single();
@@ -122,6 +135,26 @@ export async function PUT(req: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   revalidateMotion();
   return NextResponse.json({ data });
+}
+
+export async function PATCH(req: Request) {
+  const guard = await requireAdmin();
+  if ("error" in guard) return guard.error;
+  const body = await readJson<{ order?: string[] }>(req);
+  if (!Array.isArray(body?.order) || body.order.some((id) => typeof id !== "string")) {
+    return NextResponse.json({ error: "order must be an array of ids." }, { status: 400 });
+  }
+  const results = await Promise.all(
+    body.order.map((id, index) =>
+      guard.client.from(TABLE).update({ sort_order: index }).eq("id", id)
+    )
+  );
+  const failed = results.find((r) => r.error);
+  if (failed?.error) {
+    return NextResponse.json({ error: failed.error.message }, { status: 500 });
+  }
+  revalidateMotion();
+  return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(req: Request) {

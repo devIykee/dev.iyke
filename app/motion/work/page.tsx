@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPersonaSetting("motion");
   return {
     title: `All ${settings.display_name} Work`,
-    description: "Every demo and case study in one place.",
+    description: "Every video in one place.",
   };
 }
 

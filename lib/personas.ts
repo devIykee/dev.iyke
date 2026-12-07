@@ -31,7 +31,6 @@ export const PERSONAS: Record<Persona, PersonaConfig> = {
     icon: "movie_filter",
     sections: [
       { label: "Reel", href: "#reel" },
-      { label: "Case Studies", href: "#case-studies" },
       { label: "Contact", href: "#contact" },
     ],
   },
@@ -78,7 +77,7 @@ export const DEFAULT_PERSONA_SETTINGS: Record<Persona, PersonaSettings> = {
     display_name: "Reel",
     intro_title: "Reel",
     intro_line:
-      "Demo videos of products I built for hackathons, including Oiko from the NEAR Hackathon 2026, and CT Life.",
+      "Videos of products I have built, from hackathon projects like Skimflow and Oiko to CT Life.",
   },
   writer: {
     persona: "writer",

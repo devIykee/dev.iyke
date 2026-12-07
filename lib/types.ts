@@ -32,6 +32,8 @@ export interface MotionProject {
   source_url?: string | null;
   thumbnail_url: string | null;
   tags?: string[];
+  /** Lower number first. The first row is the lead video on /motion. */
+  sort_order?: number;
   created_at: string;
 }
 

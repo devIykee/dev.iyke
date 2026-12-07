@@ -12,15 +12,16 @@ import { videoFromProject } from "@/lib/video";
 import { getMotionProjects, getHeroTags, getPersonaSetting } from "@/lib/data";
 import { getHeroImage } from "@/lib/hero";
 
-// Case-study cards shown before the "Show More" CTA (feature reel is separate).
-const CASE_STUDIES_PREVIEW = 6;
+// Cards shown after the lead video, before the "Show More" CTA.
+const GRID_PREVIEW = 6;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPersonaSetting("motion");
   return {
     title: settings.display_name,
     description:
-      settings.intro_line.trim() || "Demo videos of products I built for hackathons.",
+      settings.intro_line.trim() ||
+      "Videos of products I have built, from hackathon projects like Skimflow and Oiko to CT Life.",
   };
 }
 
@@ -32,8 +33,8 @@ export default async function MotionPage() {
     getPersonaSetting("motion"),
   ]);
   const [feature, ...rest] = projects;
-  const previewRest = rest.slice(0, CASE_STUDIES_PREVIEW);
-  const hasMoreCaseStudies = rest.length > CASE_STUDIES_PREVIEW;
+  const previewRest = rest.slice(0, GRID_PREVIEW);
+  const hasMore = rest.length > GRID_PREVIEW;
   const introTitle = settings.intro_title.trim() || settings.display_name;
   const countLabel =
     projects.length > 0
@@ -64,9 +65,9 @@ export default async function MotionPage() {
             settings.show_hero ? "pt-16" : "pt-10 md:pt-12"
           }`}
         >
-        {/* REEL — the lead feature video, large scale */}
+        {/* REEL — lead video, then the rest as one continuous list with no
+            section label. Order comes from motion_projects.sort_order. */}
         <Reveal as="section" id="reel" className="mb-16">
-          <SectionLabel>Reel</SectionLabel>
           {feature ? (
             <div className="overflow-hidden rounded-2xl border border-border bg-surface">
               <VideoEmbed {...videoFromProject(feature)} />
@@ -80,23 +81,16 @@ export default async function MotionPage() {
               </div>
             </div>
           ) : (
-            <EmptyNote>No reel yet.</EmptyNote>
+            <EmptyNote>No videos yet.</EmptyNote>
           )}
-        </Reveal>
-
-        {/* CASE STUDIES — 2–3 column grid of embeds */}
-        <Reveal as="section" id="case-studies" className="mb-16">
-          <SectionLabel>Case Studies</SectionLabel>
-          {rest.length > 0 ? (
-            <div className="grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-3">
+          {rest.length > 0 && (
+            <div className="mt-8 grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-3">
               {previewRest.map((p) => (
                 <MotionCaseStudyCard key={p.id} p={p} />
               ))}
             </div>
-          ) : (
-            <EmptyNote>More case studies coming soon.</EmptyNote>
           )}
-          {hasMoreCaseStudies && (
+          {hasMore && (
             <div className="mt-8 flex justify-center">
               <Link
                 href="/motion/work"

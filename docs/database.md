@@ -66,6 +66,7 @@ Organisations I worked with, shown as a logo strip with a popup.
 | `source_url` | text | Canonical URL used to rebuild the admin field and the X embed |
 | `thumbnail_url` | text | Optional. Auto-filled on save from YouTube or Vimeo oEmbed; X falls back to a generated cover. Public pages embed the player and do not display this |
 | `tags` | text[], default `{}` | |
+| `sort_order` | integer, default `0` | Public order on `/motion`. The first row is the lead video; change it in admin with the up/down controls (migration 013) |
 | `created_at` | timestamptz | |
 
 ### writer_posts
