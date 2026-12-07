@@ -36,7 +36,7 @@ export const metadata: Metadata = {
       "The multi-disciplinary portfolio of Iyke: Software engineering, motion design, and writing..",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image.png?v=2",
         width: 1200,
         height: 630,
         alt: "Iyke:  Developer · Motion · Writer",
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     title: "Iyke:  Developer · Motion · Writer",
     description:
       "The multi-disciplinary portfolio of Iyke: Software engineering, motion design, and writing..",
-    images: ["/og-image.png"],
+    images: ["/og-image.png?v=2"],
   },
 };
 
