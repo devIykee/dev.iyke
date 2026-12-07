@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type Key
 import { METHODOLOGY } from "@/lib/security-methodology";
 
 const INTERVAL_MS = 2800;
-const PITCH = 62;
+const PITCH = 84;
 const VISIBLE = 2;
 
 function circularOffset(index: number, active: number, count: number): number {
@@ -103,7 +103,7 @@ export default function HowIWorkWheel() {
           data-active-step={current.step}
           tabIndex={0}
           onKeyDown={onKeyDown}
-          className="how-i-work-window relative mt-4 h-[260px] cursor-default overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent lg:h-[300px]"
+          className="how-i-work-window relative mt-4 h-[280px] cursor-default overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent lg:h-[320px]"
           style={{ perspective: "900px" }}
         >
           {steps.map((step, index) => {
@@ -112,8 +112,8 @@ export default function HowIWorkWheel() {
             const jumped = Math.abs(offset - previous) > VISIBLE;
             const hidden = Math.abs(offset) > VISIBLE;
             const isActive = offset === 0;
-            const scale = isActive ? 1 : Math.abs(offset) === 1 ? 0.88 : 0.76;
-            const opacity = hidden ? 0 : isActive ? 1 : Math.abs(offset) === 1 ? 0.42 : 0.16;
+            const scale = isActive ? 1 : Math.abs(offset) === 1 ? 0.9 : 0.8;
+            const opacity = hidden ? 0 : isActive ? 1 : Math.abs(offset) === 1 ? 0.55 : 0.22;
             return (
               <button
                 key={step.step}
@@ -126,8 +126,8 @@ export default function HowIWorkWheel() {
                 className="absolute left-0 right-0 mx-auto flex w-full max-w-md flex-col items-start justify-center px-1 text-left"
                 style={{
                   top: "50%",
-                  height: isActive ? 88 : 56,
-                  transform: `translateY(calc(-50% + ${offset * PITCH}px)) scale(${scale}) rotateX(${offset * -15}deg)`,
+                  height: 84,
+                  transform: `translateY(calc(-50% + ${offset * PITCH}px)) scale(${scale}) rotateX(${offset * -11}deg)`,
                   opacity,
                   zIndex: 10 - Math.abs(offset),
                   pointerEvents: hidden ? "none" : "auto",
