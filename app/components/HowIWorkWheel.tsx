@@ -95,7 +95,7 @@ export default function HowIWorkWheel() {
         ))}
       </ol>
 
-      <div className="motion-reduce:hidden">
+      <div className="mt-1 w-full motion-reduce:hidden">
         <div
           role="region"
           aria-roledescription="carousel"
@@ -103,7 +103,7 @@ export default function HowIWorkWheel() {
           data-active-step={current.step}
           tabIndex={0}
           onKeyDown={onKeyDown}
-          className="how-i-work-window relative mt-4 h-[280px] cursor-default overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent lg:h-[320px]"
+          className="how-i-work-window relative mt-4 h-[280px] w-full cursor-default overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent lg:h-[320px]"
           style={{ perspective: "900px" }}
         >
           {steps.map((step, index) => {
@@ -157,7 +157,7 @@ export default function HowIWorkWheel() {
           })}
         </div>
 
-        <div className="mt-3 flex flex-col gap-2">
+        <div className="mt-3 flex w-full flex-col gap-2">
           <div
             className="h-px w-full overflow-hidden bg-border"
             aria-hidden="true"
