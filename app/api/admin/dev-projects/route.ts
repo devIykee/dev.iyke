@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin, readJson, parseTags } from "@/lib/admin-api";
 import { revalidatePath } from "next/cache";
+import { parseSeverity, isMissingSeverityColumn } from "@/lib/severity";
 
 const TABLE = "dev_projects";
 
@@ -28,22 +29,32 @@ export async function POST(req: Request) {
     link?: string;
     tags?: string;
     featured?: string | boolean;
+    severity?: string | null;
   }>(req);
   if (!body?.title?.trim()) {
     return NextResponse.json({ error: "Title is required." }, { status: 400 });
   }
-  const { data, error } = await guard.client
+  const severity = parseSeverity(body.severity);
+  if (severity === "invalid") {
+    return NextResponse.json({ error: "Severity must be High, Medium, Trust or Tooling." }, { status: 400 });
+  }
+  const row: Record<string, unknown> = {
+    title: body.title.trim(),
+    description: body.description?.trim() ?? "",
+    screenshot_url: body.screenshot_url?.trim() || null,
+    link: body.link?.trim() || null,
+    tags: parseTags(body.tags),
+    featured: body.featured === true || body.featured === "true",
+  };
+  let { data, error } = await guard.client
     .from(TABLE)
-    .insert({
-      title: body.title.trim(),
-      description: body.description?.trim() ?? "",
-      screenshot_url: body.screenshot_url?.trim() || null,
-      link: body.link?.trim() || null,
-      tags: parseTags(body.tags),
-      featured: body.featured === true || body.featured === "true",
-    })
+    .insert(severity === undefined ? row : { ...row, severity })
     .select()
     .single();
+  // Migration 006 not applied yet: save everything else rather than fail.
+  if (error && severity !== undefined && isMissingSeverityColumn(error)) {
+    ({ data, error } = await guard.client.from(TABLE).insert(row).select().single());
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   revalidatePath("/");
   revalidatePath("/projects");
@@ -63,23 +74,37 @@ export async function PUT(req: Request) {
     link?: string;
     tags?: string;
     featured?: string | boolean;
+    severity?: string | null;
   }>(req);
   if (!body?.id) {
     return NextResponse.json({ error: "id is required." }, { status: 400 });
   }
-  const { data, error } = await guard.client
+  const severity = parseSeverity(body.severity);
+  if (severity === "invalid") {
+    return NextResponse.json({ error: "Severity must be High, Medium, Trust or Tooling." }, { status: 400 });
+  }
+  const row: Record<string, unknown> = {
+    title: body.title?.trim(),
+    description: body.description?.trim() ?? "",
+    screenshot_url: body.screenshot_url?.trim() || null,
+    link: body.link?.trim() || null,
+    tags: parseTags(body.tags),
+    featured: body.featured === true || body.featured === "true",
+  };
+  let { data, error } = await guard.client
     .from(TABLE)
-    .update({
-      title: body.title?.trim(),
-      description: body.description?.trim() ?? "",
-      screenshot_url: body.screenshot_url?.trim() || null,
-      link: body.link?.trim() || null,
-      tags: parseTags(body.tags),
-      featured: body.featured === true || body.featured === "true",
-    })
+    .update(severity === undefined ? row : { ...row, severity })
     .eq("id", body.id)
     .select()
     .single();
+  if (error && severity !== undefined && isMissingSeverityColumn(error)) {
+    ({ data, error } = await guard.client
+      .from(TABLE)
+      .update(row)
+      .eq("id", body.id)
+      .select()
+      .single());
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   revalidatePath("/");
   revalidatePath("/projects");

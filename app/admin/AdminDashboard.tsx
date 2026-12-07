@@ -12,8 +12,9 @@ import type {
   TagShowcase,
   Persona,
 } from "@/lib/types";
+import { SEVERITY_OPTIONS } from "@/lib/severity";
 import { TOOLKIT_ICON_KEYS, TOOLKIT_ICON_LABELS } from "@/lib/icons";
-import ResourceManager, { type ResourceConfig } from "./ResourceManager";
+import ResourceManager, { type Badge, type ResourceConfig } from "./ResourceManager";
 import HeroManager from "./HeroManager";
 import TagsManager from "./TagsManager";
 
@@ -26,21 +27,63 @@ type Tab =
   | "tags"
   | "hero";
 
+const hasTag = (row: Record<string, unknown>, tag: string) =>
+  Array.isArray(row.tags) && (row.tags as unknown[]).includes(tag);
+
 const DEV_CONFIG: ResourceConfig = {
   key: "developer",
   endpoint: "/api/admin/dev-projects",
   singular: "Project",
   primaryField: "title",
   secondaryField: "description",
+  searchFields: ["link", "severity"],
+  badges: (row) => {
+    const out: Badge[] = [];
+    if (hasTag(row, "security-research")) {
+      out.push({ label: "Security page", tone: "neutral" });
+      const sev = typeof row.severity === "string" ? row.severity.trim() : "";
+      out.push(
+        sev
+          ? { label: sev, tone: sev === "High" ? "warn" : "neutral" }
+          : { label: "No severity (Tooling)", tone: "warn" }
+      );
+    }
+    if (row.featured === true) out.push({ label: "Featured", tone: "good" });
+    return out;
+  },
+  filters: [
+    { label: "Featured", test: (r) => r.featured === true },
+    { label: "Security", test: (r) => hasTag(r, "security-research") },
+    { label: "Engineering", test: (r) => !hasTag(r, "security-research") },
+  ],
   fields: [
     { name: "title", label: "Title", type: "text", required: true },
-    { name: "description", label: "Description", type: "textarea" },
+    {
+      name: "description",
+      label: "Description",
+      type: "textarea",
+      help: "Shown on the card. For security cards: plain summary, no exploit detail for anything still under disclosure.",
+    },
     { name: "screenshot_url", label: "Screenshot", type: "image" },
     { name: "link", label: "Project link", type: "url" },
     {
       name: "tags",
-      label: "Tags (comma-separated, e.g. security-research)",
+      label: "Tags (comma-separated)",
       type: "text",
+      tagSuggestions: ["security-research"],
+      help: "Tag security-research to move this card from the engineering list to /security-research.",
+    },
+    {
+      name: "severity",
+      label: "Severity (security cards)",
+      type: "select",
+      options: SEVERITY_OPTIONS,
+      visibleWhen: (form) =>
+        (form.tags ?? "")
+          .split(",")
+          .map((t) => t.trim().toLowerCase())
+          .includes("security-research"),
+      help: "Groups the card on /security-research. Not set shows it under Tooling. Appears only when the security-research tag is present.",
     },
     {
       name: "featured",
@@ -86,9 +129,31 @@ const WRITER_CONFIG: ResourceConfig = {
   singular: "Post",
   primaryField: "title",
   secondaryField: "excerpt",
+  searchFields: ["slug", "body"],
+  badges: (row) => {
+    const out: Badge[] = [
+      row.status === "draft"
+        ? { label: "Draft", tone: "warn" }
+        : { label: "Published", tone: "good" },
+    ];
+    if (typeof row.date === "string" && row.date) out.push({ label: row.date });
+    return out;
+  },
+  filters: [
+    { label: "Drafts", test: (r) => r.status === "draft" },
+    { label: "Published", test: (r) => r.status !== "draft" },
+  ],
+  preview: { bodyField: "body", dateField: "date", excerptField: "excerpt" },
+  statusToggle: { field: "status", draft: "draft", published: "published" },
   fields: [
     { name: "title", label: "Title", type: "text", required: true },
-    { name: "slug", label: "Slug (optional — auto from title)", type: "text" },
+    {
+      name: "slug",
+      label: "Slug (optional — auto from title)",
+      type: "text",
+      slug: { from: "title", prefix: "/writer/" },
+      help: "Changing the slug of a published post changes its URL.",
+    },
     { name: "date", label: "Date", type: "date" },
     {
       name: "status",
@@ -99,7 +164,12 @@ const WRITER_CONFIG: ResourceConfig = {
         { value: "draft", label: "Draft (hidden from public)" },
       ],
     },
-    { name: "excerpt", label: "Excerpt", type: "textarea" },
+    {
+      name: "excerpt",
+      label: "Excerpt",
+      type: "textarea",
+      help: "One or two sentences shown on the post list.",
+    },
     { name: "body", label: "Body (Markdown)", type: "markdown" },
     {
       name: "tags",
@@ -184,6 +254,12 @@ export default function AdminDashboard({
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("developer");
+  const [visited, setVisited] = useState<Set<Tab>>(new Set(["developer"]));
+
+  function openTab(id: Tab) {
+    setTab(id);
+    setVisited((cur) => (cur.has(id) ? cur : new Set(cur).add(id)));
+  }
 
   async function logout() {
     await fetch("/api/admin/logout", { method: "POST" });
@@ -231,7 +307,7 @@ export default function AdminDashboard({
         {tabs.map((t) => (
           <button
             key={t.id}
-            onClick={() => setTab(t.id)}
+            onClick={() => openTab(t.id)}
             className={`-mb-px border-b-2 px-4 py-3 text-sm uppercase tracking-wider transition-colors ${
               tab === t.id
                 ? "border-neutral-100 text-white"
@@ -244,23 +320,23 @@ export default function AdminDashboard({
       </nav>
 
       <main className="mx-auto max-w-4xl px-6 py-8">
-        {tab === "developer" && (
-          <ResourceManager config={DEV_CONFIG} initialItems={initialDev} />
-        )}
-        {tab === "motion" && (
-          <ResourceManager config={MOTION_CONFIG} initialItems={initialMotion} />
-        )}
-        {tab === "writer" && (
-          <ResourceManager config={WRITER_CONFIG} initialItems={initialWriter} />
-        )}
-        {tab === "toolkit" && (
-          <ResourceManager config={TOOLKIT_CONFIG} initialItems={initialToolkit} />
-        )}
-        {tab === "collaborations" && (
-          <ResourceManager
-            config={COLLAB_CONFIG}
-            initialItems={initialCollaborations}
-          />
+        {/* The list/form tabs stay mounted once opened (just hidden), so text typed
+            into a form is not lost when switching tabs. */}
+        {(
+          [
+            ["developer", DEV_CONFIG, initialDev],
+            ["motion", MOTION_CONFIG, initialMotion],
+            ["writer", WRITER_CONFIG, initialWriter],
+            ["toolkit", TOOLKIT_CONFIG, initialToolkit],
+            ["collaborations", COLLAB_CONFIG, initialCollaborations],
+          ] as [Tab, ResourceConfig, { id: string }[]][]
+        ).map(
+          ([id, config, items]) =>
+            visited.has(id) && (
+              <div key={id} hidden={tab !== id}>
+                <ResourceManager config={config} initialItems={items} />
+              </div>
+            )
         )}
         {tab === "tags" && (
           <TagsManager

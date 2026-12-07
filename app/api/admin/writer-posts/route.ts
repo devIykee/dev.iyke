@@ -99,7 +99,8 @@ export async function PUT(req: Request) {
   const baseRow = {
     title: body.title?.trim(),
     ...(slug ? { slug } : {}),
-    date: body.date?.trim(),
+    // An empty date would be written as "" and fail on the date column; leave it unchanged.
+    ...(body.date?.trim() ? { date: body.date.trim() } : {}),
     excerpt: body.excerpt?.trim() ?? "",
     body: body.body ?? "",
     tags: parseTags(body.tags),
@@ -122,7 +123,7 @@ export async function PUT(req: Request) {
   if (error) {
     const msg =
       error.code === "23505"
-        ? `Slug "${slug}" already exists — choose a different slug.`
+        ? `That slug already exists${slug ? ` ("${slug}")` : ""} — choose a different slug.`
         : error.message;
     return NextResponse.json({ error: msg }, { status: 500 });
   }
