@@ -19,7 +19,7 @@ create table if not exists public.dev_projects (
   -- automatically when this array contains that slug. Anything tagged
   -- 'security-research' is kept off the engineering portfolio.
   tags           text[] not null default '{}',
-  -- Pinned to the homepage's Featured Projects row (migration 005).
+  -- Pinned to the homepage's Software Products row (migration 005).
   featured       boolean not null default false,
   created_at     timestamptz not null default now()
 );

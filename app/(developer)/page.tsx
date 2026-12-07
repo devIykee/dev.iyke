@@ -23,11 +23,11 @@ import {
 } from "@/lib/data";
 import { getHeroImage } from "@/lib/hero";
 
-// The homepage shows a short Featured Projects row rather than the whole
-// catalogue, so it stays scannable. Below it, the next few projects peek out
-// blurred and faded; clicking the peek opens the full engineering archive at
-// /projects. Security research is excluded entirely; it has its own
-// portfolio at /security-research.
+// The homepage shows a short Software Products row rather than the whole
+// catalogue, so it stays scannable. Below it, the next few products peek out
+// blurred and faded; clicking the peek opens the full list at /projects.
+// Security research is excluded entirely; it has its own portfolio at
+// /security-research.
 const FEATURED_LIMIT = 3;
 // Content lives in Supabase and these pages prerender at build time. Next keeps
 // the build-time data reads in .next/cache, which Vercel restores between
@@ -94,7 +94,7 @@ export default async function DeveloperPage() {
           >
             <header className="flex items-end justify-between border-b border-border pb-4">
               <h3 className="m-0 text-h3 uppercase tracking-widest text-ink">
-                <span className="mr-2 text-accent">//</span> Featured Projects
+                <span className="mr-2 text-accent">//</span> Software Products
               </h3>
             </header>
             {featured.length > 0 ? (
@@ -106,7 +106,7 @@ export default async function DeveloperPage() {
                 ))}
               </div>
             ) : (
-              <EmptyRow label="No projects yet." />
+              <EmptyRow label="No software products yet." />
             )}
             {peek.length > 0 && (
               // Top half of the next few cards sliding under a fold: same card
@@ -135,11 +135,11 @@ export default async function DeveloperPage() {
                 </div>
                 <Link
                   href="/projects"
-                  aria-label="View all projects"
+                  aria-label="View all software products"
                   className="absolute inset-0 flex items-end justify-center pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-base/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-ink backdrop-blur-sm transition-colors duration-200 group-hover:border-accent group-hover:text-accent">
-                    View all projects
+                    View all software products
                     <span
                       aria-hidden="true"
                       className="material-symbols-outlined text-[16px]"

@@ -42,7 +42,7 @@ export const PERSONAS: Record<Persona, PersonaConfig> = {
     tagline: "...I ship production Solana programs in Rust, and I build the full-stack apps around them.",
     icon: "code",
     sections: [
-      { label: "Projects", href: "#projects" },
+      { label: "Software Products", href: "#projects" },
       { label: "Toolkit", href: "#toolkit", desktopOnly: true },
       { label: "Collaborations", href: "#collaborations" },
       { label: "Contact", href: "#contact" },
