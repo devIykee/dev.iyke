@@ -6,7 +6,6 @@ import Reveal from "@/app/components/Reveal";
 import { DevProjectCard, EmptyRow } from "@/app/components/ContentCards";
 import CollabStrip from "@/app/components/CollabStrip";
 import HowIWorkWheel from "@/app/components/HowIWorkWheel";
-import { METHODOLOGY } from "@/lib/security-methodology";
 import {
   getSecurityProjects,
   getTagShowcase,
@@ -22,8 +21,8 @@ import type { DevProject } from "@/lib/types";
  *
  * Everything under "Findings & Disclosures" is data-driven: any dev_project
  * tagged `security-research` appears here automatically and is kept off the
- * engineering pages. The methodology below describes the actual hunt pipeline
- * in github.com/devIykee/security-research.
+ * engineering pages. How I work is the hero wheel; the steps describe the
+ * hunt pipeline in github.com/devIykee/security-research.
  */
 
 export const metadata: Metadata = {
@@ -38,7 +37,6 @@ const RESUME_HREF = "/resume/security-research";
 // carries its own. Same pill, same behaviour, different labels.
 const NAV: NavSection[] = [
   { label: "Overview", href: "#overview" },
-  { label: "How I work", href: "#methodology" },
   { label: "Findings", href: "#findings" },
   { label: "Disclosed to", href: "#collaborations" },
 ];
@@ -158,7 +156,7 @@ export default async function SecurityResearchPage() {
                 </div>
               </div>
 
-              <aside className="lg:col-span-5">
+              <aside className="flex justify-center lg:col-span-5">
                 <HowIWorkWheel />
               </aside>
             </div>
@@ -175,48 +173,11 @@ export default async function SecurityResearchPage() {
             <Stat value="1" label="Fix shipped" />
           </Reveal>
 
-          {/* ---- Methodology (full steps; the nav pill points here) ---- */}
-          <Reveal
-            as="section"
-            id="methodology"
-            className="mb-10 flex flex-col gap-8 rounded-2xl border border-t-4 border-border border-t-accent p-6 scroll-mt-24 md:p-8"
-          >
-            <header className="border-b border-border pb-5">
-              <h2 className="m-0 text-h3 uppercase tracking-widest text-ink">
-                <span className="mr-2 text-accent">//</span> How I work
-              </h2>
-              <p className="m-0 mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-                The mechanical steps run as scripts so I am not retyping them
-                every hunt. Verification is fork,{" "}
-                <code className="text-ink">eth_call</code>, or a local Foundry
-                test. I do not touch live state, and nothing goes public before
-                it is patched.
-              </p>
-            </header>
-            <ol className="m-0 grid list-none grid-cols-1 gap-x-10 gap-y-6 p-0 md:grid-cols-2">
-              {METHODOLOGY.map((m) => (
-                <li key={m.step} className="flex gap-4">
-                  <span className="w-6 shrink-0 text-sm font-bold tabular-nums text-accent">
-                    {m.step}
-                  </span>
-                  <div>
-                    <h3 className="m-0 text-sm font-bold uppercase tracking-wider text-ink">
-                      {m.title}
-                    </h3>
-                    <p className="m-0 mt-2 text-sm leading-relaxed text-muted">
-                      {m.body}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Reveal>
-
           {/* ---- Findings, writeups, tooling ---- */}
           <Reveal
             as="section"
             id="findings"
-            className="flex flex-col gap-8 rounded-2xl border border-border p-6"
+            className="flex flex-col gap-8 rounded-2xl border border-border p-6 scroll-mt-24"
           >
             <header className="border-b border-border pb-4">
               <h2 className="m-0 text-h3 uppercase tracking-widest text-ink">

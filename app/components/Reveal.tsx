@@ -26,6 +26,9 @@ export default function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // threshold 0: any pixel in view is enough. A ratio threshold like 0.12
+    // can never fire for a section taller than ~8x the viewport (the findings
+    // list on a short mobile browser chrome), so the block stays at opacity 0.
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -33,7 +36,7 @@ export default function Reveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+      { threshold: 0, rootMargin: "0px 0px -40px 0px" }
     );
     observer.observe(el);
     return () => observer.disconnect();

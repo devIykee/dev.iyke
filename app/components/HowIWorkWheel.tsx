@@ -69,7 +69,7 @@ export default function HowIWorkWheel() {
 
   return (
     <div
-      className="flex flex-col"
+      className="mx-auto flex w-full max-w-md flex-col items-center text-center"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -81,13 +81,13 @@ export default function HowIWorkWheel() {
       <p className="m-0 mt-3 text-sm text-muted">The steps I run on every hunt.</p>
 
       {/* Static list for reduced motion: all titles, no rotation. */}
-      <ol className="m-0 mt-5 hidden list-none p-0 motion-reduce:block">
+      <ol className="m-0 mt-5 hidden w-full list-none p-0 motion-reduce:block">
         {steps.map((step) => (
           <li
             key={step.step}
-            className="flex items-baseline gap-4 border-t border-border py-2 first:border-t-0 first:pt-0 last:pb-0"
+            className="flex items-baseline justify-center gap-3 border-t border-border py-2 first:border-t-0 first:pt-0 last:pb-0"
           >
-            <span className="w-6 shrink-0 text-sm font-bold tabular-nums text-accent">
+            <span className="text-sm font-bold tabular-nums text-accent">
               {step.step}
             </span>
             <span className="text-sm leading-relaxed text-ink">{step.title}</span>
@@ -123,7 +123,7 @@ export default function HowIWorkWheel() {
                 aria-current={isActive ? "true" : undefined}
                 disabled={hidden}
                 onClick={() => goTo(index)}
-                className="absolute left-0 right-0 mx-auto flex w-full max-w-md flex-col items-start justify-center px-1 text-left"
+                className="absolute left-0 right-0 mx-auto flex w-full flex-col items-center justify-center px-4 text-center"
                 style={{
                   top: "50%",
                   height: 84,
@@ -148,7 +148,7 @@ export default function HowIWorkWheel() {
                   {step.title}
                 </span>
                 {isActive ? (
-                  <span className="mt-1 line-clamp-2 text-sm leading-snug text-muted">
+                  <span className="mt-1.5 line-clamp-2 max-w-sm text-pretty text-[13px] leading-relaxed text-muted sm:text-sm">
                     {firstSentence(step.body)}
                   </span>
                 ) : null}
@@ -172,8 +172,7 @@ export default function HowIWorkWheel() {
               <button
                 key={step.step}
                 type="button"
-aria-selected={index === active}
-                aria-label={`Step ${step.step}, ${step.title}`}
+aria-label={`Step ${step.step}, ${step.title}`}
                 onClick={() => goTo(index)}
                 className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base ${
                   index === active ? "w-5 bg-accent" : "w-1.5 bg-border hover:bg-muted"
