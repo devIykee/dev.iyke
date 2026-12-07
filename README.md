@@ -1,137 +1,103 @@
-# Iyke.dev Multi-Persona Portfolio
+# iyke.dev
 
-A single site with three distinct visual personas — **Motion**, **Developer**, and
-**Writer** — each with its own color, typography, and layout, plus a passcode-gated
-admin dashboard for managing content. Built with the Next.js App Router, TypeScript,
-Tailwind CSS, and Supabase (Postgres).
+The portfolio of Iyke (devIykee): one site that covers four kinds of work, each with its own page and look.
 
-The design system is defined in [`design/DESIGN.md`](design/DESIGN.md); the approved
-Developer reference is [`design/code.html`](design/code.html).
+| Area | Route | What it shows |
+| --- | --- | --- |
+| Developer | `/`, `/projects` | Things I built: featured projects, the full project list, toolkit, collaborations with dev teams and communities |
+| Security Research | `/security-research` | Bug hunts, disclosures and audits grouped by severity, plus the teams I disclosed to |
+| Motion | `/motion`, `/motion/work` | Motion design reel and videos |
+| Writer | `/writer`, `/writer/articles`, `/writer/[slug]` | Articles and case studies written in Markdown |
 
-## Routes
+Content lives in Supabase and is edited through a private, passcode-gated admin panel at `/admin`.
 
-| Route              | Persona    | Base            | Accent          | Font              | Layout                       |
-| ------------------ | ---------- | --------------- | --------------- | ----------------- | ---------------------------- |
-| `/`                | Developer  | near-black      | Terminal green  | JetBrains Mono    | 12-column Bento              |
-| `/motion`          | Motion     | off-white       | Electric Blue   | Inter             | 2–3 column grid              |
-| `/writer`          | Writer     | warm cream      | Deep Burgundy   | Playfair Display  | single 720px reading rail    |
-| `/writer/[slug]`   | Writer     | —               | —               | —                 | rendered Markdown article    |
-| `/admin`           | —          | (private)       | —               | —                 | passcode-gated CRUD dashboard |
+![Homepage](docs/images/home.png)
 
-Every public persona shares: a top-right **hamburger → 300px right-hand drawer**
-(persona switcher, active one marked) and a **bottom-center floating pill navbar**
-(backdrop-blur, no shadow) linking to in-page sections. The H1 "Hello, I'm Iyke"
-is constant; the H2 tagline changes per persona.
+![Admin panel: stories list](docs/images/admin-stories.png)
 
-## Content model — Supabase (Postgres)
+## Stack
 
-All content lives in Postgres tables. Public pages read **server-side** with
-the anon key; `/admin` writes go through API routes using the **service-role key**.
-This persists correctly on Vercel (unlike local-file writes, which do not survive
-serverless deploys).
+- Next.js 15 (App Router), React 19, TypeScript
+- Tailwind CSS with semantic colour tokens and a light/dark theme toggle
+- Supabase: Postgres for content, Storage (`media` bucket) for uploaded images
+- `jose` for the signed admin session cookie
+- `react-markdown` + `remark-gfm` for articles
+- Vercel hosting, with `@vercel/analytics` and `@vercel/speed-insights`
+- Playwright smoke tests in `tests/e2e`
 
-Tables: `dev_projects`, `motion_projects`, `writer_posts`, `collaborations`,
-`toolkit_items` — see [`supabase/schema.sql`](supabase/schema.sql).
+## Features
 
-- `collaborations` carries `logo_url`, an optional `link_url` (when set, the org
-  name becomes a clickable link — typically to a Writer blog post), and
-  `sort_order` for manual ordering.
-- `toolkit_items` (`name`, `icon_key`, `sort_order`) drives the Developer Toolkit
-  grid; `icon_key` is a Material Symbols name from the curated list in
-  [`lib/icons.ts`](lib/icons.ts).
+- Separate sections per kind of work. Projects carry an explicit `category` (dev, security, motion, writing) and collaborations an explicit `section` (dev, security, community, motion, writing); each page reads only its own section.
+- Security findings grouped by severity (High, Medium, Trust, Tooling).
+- Collaboration popups with a structured write-up: About the company, The work, What I did, My take. Empty sections are hidden.
+- Tag pages (`/tags/[slug]`) that collect every project, video and article carrying that tag.
+- Writer articles with draft/published status; drafts never render on public routes.
+- Admin panel: a writing dashboard with a sidebar, search, filters, a full-width Markdown story editor with preview, publish and unpublish, slug conflict checks, unsaved-change guards, image and logo uploads, reordering, and per-persona hero photos.
+- If Supabase is not configured or a query fails, public pages fall back to bundled seed content so the site still builds and renders.
 
-> If Supabase env vars are absent — or a table hasn't been created yet — pages
-> fall back to seed placeholder content (see `lib/seed.ts`) so the site still
-> builds and renders.
-
-> **Upgrading an existing database:** if your DB predates the Toolkit /
-> Collaboration-logo features, run
-> [`supabase/migrations/001_toolkit_and_collaborations.sql`](supabase/migrations/001_toolkit_and_collaborations.sql)
-> once in the SQL editor. It adds `toolkit_items` and the new `collaborations`
-> columns (idempotent). Fresh installs get everything from `schema.sql`.
-
-## Setup
-
-### 1. Install
+## Quick start
 
 ```bash
+git clone https://github.com/devIykee/dev.iyke.git
+cd dev.iyke
 npm install
+cp .env.local.example .env.local   # then fill in the values (see below)
+npm run dev                        # http://localhost:3000
 ```
 
-### 2. Environment
-
-Copy the example and fill in your values:
+Production build:
 
 ```bash
-cp .env.local.example .env.local
+npm run build
+npm run start
 ```
 
-| Variable                        | Where used         | Notes                                        |
-| ------------------------------- | ------------------ | -------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | client + server    | Supabase project URL                         |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | public reads       | anon/public key (RLS-restricted)             |
-| `SUPABASE_SERVICE_ROLE_KEY`     | `/api/admin/*` only| **server-only**, bypasses RLS — never expose |
-| `ADMIN_PASSCODE`                | `/admin` login     | the passcode you type into the gate          |
-| `ADMIN_SESSION_SECRET`          | session JWT        | long random string (`openssl rand -base64 48`) |
+### Environment variables
 
-### 3. Database
+Set these in `.env.local` locally and in the Vercel project settings for deploys. Never commit real values.
 
-In the Supabase dashboard → **SQL Editor**, paste and run
-[`supabase/schema.sql`](supabase/schema.sql). It creates the four tables, enables
-Row-Level Security with public-read policies, and seeds a few starter rows.
+| Name | Required | Used for |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Server-side public reads (RLS allows select only) |
+| `SUPABASE_SERVICE_ROLE_KEY` | for admin writes | Server-only. Used by `/api/admin/*` and hero photo lookup. Without it the admin is read-only and writes return 503 |
+| `ADMIN_PASSCODE` | for admin | The passcode typed into the `/admin` sign-in form |
+| `ADMIN_SESSION_SECRET` | for admin | Signs the session cookie. At least 16 characters; use a long random string |
+| `NEXT_PUBLIC_SITE_URL` | optional | Absolute URLs for Open Graph, sitemap and robots. Falls back to the Vercel URL |
 
-### 4. Run
+### Database
 
-```bash
-npm run dev      # http://localhost:3000
-npm run build    # production build
-npm run start    # serve the production build
-```
+For a fresh Supabase project, run `supabase/schema.sql` in the SQL editor, then create a public Storage bucket named `media` for uploads. For an existing database, run the files in `supabase/migrations/` in order; each one is idempotent. See [docs/database.md](docs/database.md).
 
-## Admin dashboard
+## Deploy
 
-- **No link exists anywhere in the public UI** — reach it by typing `/admin`.
-- Enter `ADMIN_PASSCODE`; on success a **signed, HttpOnly session cookie** (JWT via
-  `jose`) is set, so you stay logged in across visits. "Log out" clears it.
-- Three tabs — **Developer**, **Motion**, **Writer/Blog** — each add / edit / delete
-  its content type. The Motion form accepts a full YouTube URL *or* a bare video ID
-  (the ID is parsed out server-side). The Writer form has a Markdown body textarea and
-  auto-generates a slug from the title.
-- Two more tabs — **Toolkit** and **Collaborations** — support add / edit / delete
-  plus **reorder** (up/down arrows persist `sort_order`). Toolkit uses an icon picker
-  (Material Symbols) with a live preview; Collaborations takes a logo URL and an
-  optional link URL.
-- Every write is guarded **server-side** (`lib/auth.ts` + `middleware.ts`); hiding the
-  UI is never the only defense.
+The site deploys on Vercel from the `main` branch; every pull request gets a preview deployment. Content is stored in Supabase rather than the filesystem, so admin edits persist across serverless instances. Database migrations are not run by the deploy: apply them in Supabase before merging code that depends on them. Details in [docs/deployment.md](docs/deployment.md).
 
-## Deployment (Vercel)
+## Documentation
 
-Add the five environment variables in **Project → Settings → Environment Variables**,
-then deploy. Because all content is stored in Supabase (not the filesystem), admin
-edits persist normally on Vercel's serverless runtime. `@vercel/analytics` and
-`@vercel/speed-insights` are already wired into the root layout.
+- [Architecture](docs/architecture.md): routes, data flow, caching and revalidation
+- [Database](docs/database.md): every table and column, and the migrations
+- [Admin panel guide](docs/admin-guide.md): signing in, each section, writing and publishing
+- [Content guidelines](docs/content-guidelines.md): categories, severity, and what is safe to publish
+- [Contributing and deployment](docs/deployment.md)
 
-## Project structure
+## Project layout
 
 ```
 app/
-  (developer)/page.tsx   Developer persona (migrated from design/code.html)
-  motion/page.tsx        Motion persona
-  writer/page.tsx        Writer index + writer/[slug]/page.tsx article
-  admin/                 Passcode gate + dashboard (client) + resource manager
-  api/admin/             login, logout, dev-projects, motion-projects, writer-posts
-  components/            PersonaHeader, PersonaChrome (drawer + pill nav), Footer, ScreenshotFrame
-lib/
-  personas.ts themes.ts  Per-persona config + token class maps
-  supabase.ts data.ts    Clients + server-only read layer (with seed fallback)
-  auth.ts admin-api.ts    Session JWT + write-route guard
-  types.ts seed.ts youtube.ts slug.ts
-supabase/schema.sql       Run once in the Supabase SQL editor
-design/                   DESIGN.md (source of truth), code.html, screen.png
+  (developer)/page.tsx     Developer homepage
+  projects/                All engineering projects
+  security-research/       Findings by severity + security collaborations
+  motion/, motion/work/    Motion persona
+  writer/, writer/articles/, writer/[slug]/   Writer persona and articles
+  tags/[slug]/             Tag showcase pages
+  resume/security-research Security research resume
+  admin/                   Sign-in form, dashboard, ResourceManager, TagsManager, HeroManager
+  api/admin/               Session-guarded write routes, login, logout, upload, hero
+  components/              Shared UI (PersonaChrome, CollabStrip, ThemeToggle, ...)
+lib/                       Data layer, Supabase clients, auth, rate limit, categories, severity, seed
+supabase/                  schema.sql and numbered migrations
+design/                    Design reference
+tests/e2e/                 Playwright smoke tests
+docs/                      This documentation
 ```
-
-## Design fidelity
-
-Strict Minimalism per `DESIGN.md`: no gradients, glows, or shadows — flat color
-blocking and 1px line work only. Placeholders are flat-fill rectangles/circles with a
-small centered label, never generated illustrations.

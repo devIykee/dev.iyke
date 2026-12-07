@@ -25,6 +25,8 @@ create table if not exists public.dev_projects (
 );
 -- Section the project belongs to (migration 010): dev | security | motion | writing.
 alter table public.dev_projects add column if not exists category text not null default 'dev';
+-- Finding severity for security projects (migration 006): High | Medium | Trust | Tooling.
+alter table public.dev_projects add column if not exists severity text;
 
 create table if not exists public.motion_projects (
   id            uuid primary key default gen_random_uuid(),
