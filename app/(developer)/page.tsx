@@ -3,11 +3,10 @@ import PersonaHeader from "@/app/components/PersonaHeader";
 import PersonaChrome from "@/app/components/PersonaChrome";
 import PersonaFooter from "@/app/components/PersonaFooter";
 import Reveal from "@/app/components/Reveal";
-import AutoScrollY from "@/app/components/AutoScrollY";
+import CollabStrip from "@/app/components/CollabStrip";
 import AutoScrollX from "@/app/components/AutoScrollX";
 import {
   ToolkitChip,
-  CollaborationRow,
   EmptyRow,
   DevProjectCard,
 } from "@/app/components/ContentCards";
@@ -23,8 +22,9 @@ import {
 import { getHeroImage } from "@/lib/hero";
 
 // The homepage shows a short Featured Projects row rather than the whole
-// catalogue, so it stays scannable. "Show More" opens the full engineering
-// archive at /projects. Security research is excluded entirely; it has its own
+// catalogue, so it stays scannable. Below it, the next few projects peek out
+// blurred and faded; clicking the peek opens the full engineering archive at
+// /projects. Security research is excluded entirely; it has its own
 // portfolio at /security-research.
 const FEATURED_LIMIT = 3;
 // Content lives in Supabase and these pages prerender at build time. Next keeps
@@ -49,7 +49,8 @@ export default async function DeveloperPage() {
       getHeroImage("developer"),
       getHeroTags("developer"),
     ]);
-  const hasMoreProjects = allEngineering.length > featured.length;
+  const featuredIds = new Set(featured.map((p) => p.id));
+  const peek = allEngineering.filter((p) => !featuredIds.has(p.id)).slice(0, 3);
 
   return (
     <div
@@ -87,46 +88,55 @@ export default async function DeveloperPage() {
             ) : (
               <EmptyRow label="No projects yet." />
             )}
-            {hasMoreProjects && (
-              <div className="flex justify-center pt-2">
+            {peek.length > 0 && (
+              // Blurred, half-height peek at the rest of the catalogue. The
+              // cards are decoration (inert, hidden from assistive tech); the
+              // overlay link is the real control and goes to /projects.
+              <div
+                className="peek-fade group relative -mt-2 h-40 overflow-hidden"
+                style={{
+                  WebkitMaskImage:
+                    "linear-gradient(to bottom, #000 0%, transparent 92%)",
+                  maskImage:
+                    "linear-gradient(to bottom, #000 0%, transparent 92%)",
+                }}
+              >
+                <div
+                  aria-hidden="true"
+                  inert
+                  className="pointer-events-none grid select-none grid-cols-1 gap-6 opacity-70 blur-[5px] transition-[filter,opacity] duration-300 group-hover:opacity-90 group-hover:blur-[3px] md:grid-cols-3"
+                >
+                  {peek.map((p, i) => (
+                    <div key={p.id} className={i > 0 ? "hidden md:block" : ""}>
+                      <DevProjectCard p={p} />
+                    </div>
+                  ))}
+                </div>
                 <Link
                   href="/projects"
-                  className="inline-flex items-center gap-2 rounded-full border border-accent px-6 py-2.5 text-sm font-bold uppercase tracking-wide text-accent transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base"
+                  aria-label="View all projects"
+                  className="absolute inset-0 flex items-end justify-center pb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  Show More
-                  <span className="material-symbols-outlined text-[16px]">
-                    arrow_forward
+                  <span
+                    aria-hidden="true"
+                    className="material-symbols-outlined text-[28px] text-ink opacity-60 transition-all duration-200 group-hover:translate-y-0.5 group-hover:opacity-100"
+                  >
+                    keyboard_arrow_down
                   </span>
                 </Link>
               </div>
             )}
           </Reveal>
 
-          {/* COLLABORATIONS — full width, ABOVE Toolkit. Vertical list, fixed
-              height, auto-scrolls vertically once items overflow. */}
+          {/* COLLABORATIONS — full width, ABOVE Toolkit. A "Collaborated with"
+              strip of monochrome marks; each opens a details modal. */}
           <Reveal
             as="section"
             id="collaborations"
             className="col-span-1 flex flex-col rounded-2xl border border-border p-6 md:col-span-12"
           >
-            <header className="mb-4 border-b border-border pb-4">
-              <h3 className="m-0 text-h3 uppercase tracking-widest text-ink">
-                <span className="mr-2 text-accent">//</span> Collaborations
-              </h3>
-            </header>
             {collaborations.length > 0 ? (
-              <>
-                <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_auto] gap-4 border-b border-border pb-2 text-xs uppercase tracking-wider text-muted sm:grid">
-                  <span>Organization</span>
-                  <span>Contribution</span>
-                  <span className="justify-self-end">Category</span>
-                </div>
-                <AutoScrollY heightClass="max-h-[340px]">
-                  {collaborations.map((c) => (
-                    <CollaborationRow key={c.id} c={c} />
-                  ))}
-                </AutoScrollY>
-              </>
+              <CollabStrip collaborations={collaborations} />
             ) : (
               <EmptyRow label="No collaborations listed yet." />
             )}
