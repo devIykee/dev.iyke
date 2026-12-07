@@ -14,15 +14,15 @@ import type { Collaboration } from "@/lib/types";
 function Mark({ c, large = false }: { c: Collaboration; large?: boolean }) {
   if (c.logo_url) {
     return (
-      // Plain <img>: these are small vector marks and the CSS filter in
-      // globals.css (.collab-mark) recolours them for the active theme.
+      // Plain <img>: small vector marks recoloured by the CSS filter in
+      // globals.css (.collab-mark). Fixed height keeps the row uniform.
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={c.logo_url}
         alt=""
         draggable={false}
         className={`collab-mark w-auto object-contain ${
-          large ? "h-12 max-w-[10rem]" : "h-7 max-w-[7.5rem] md:h-8"
+          large ? "h-12 max-w-[10rem]" : "h-[22px] max-w-[96px]"
         }`}
       />
     );
@@ -30,9 +30,11 @@ function Mark({ c, large = false }: { c: Collaboration; large?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`collab-wordmark whitespace-nowrap font-bold tracking-tight ${
-        large ? "text-[24px]" : "text-[16px] md:text-[18px]"
-      }`}
+      className={
+        large
+          ? "collab-wordmark text-[24px] font-bold tracking-tight"
+          : "collab-wordmark whitespace-nowrap text-[15px] font-semibold leading-[22px] tracking-[0.01em]"
+      }
     >
       {c.org}
     </span>
@@ -77,31 +79,40 @@ export default function CollabStrip({
 
   return (
     <>
-      <div className="flex flex-col gap-5 md:flex-row md:items-center md:gap-8">
-        <p className="m-0 shrink-0 text-xs font-semibold uppercase tracking-widest text-muted">
+      <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
+        <p className="m-0 shrink-0 whitespace-nowrap text-[11px] font-semibold uppercase leading-none tracking-widest text-muted">
           Collaborated with:
         </p>
-        <ul
-          className="collab-scroll [mask-image:linear-gradient(to_right,#000_88%,transparent)] md:[mask-image:none] m-0 flex list-none items-center gap-x-9 gap-y-6 overflow-x-auto p-0 pb-2 md:flex-wrap md:overflow-visible md:pb-0"
-          aria-label="Collaborations"
-        >
-          {collaborations.map((c) => (
-            <li key={c.id} className="shrink-0">
-              <button
-                type="button"
-                onClick={(e) => {
-                  openerRef.current = e.currentTarget;
-                  setActive(c);
-                }}
-                aria-label={`${c.org}: view collaboration details`}
-                aria-haspopup="dialog"
-                className="collab-btn flex h-11 items-center rounded-md px-1 text-ink opacity-60 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <Mark c={c} />
-              </button>
-            </li>
+        <div className="collab-marquee relative min-w-0 flex-1 overflow-hidden">
+          {[0, 1].map((copy) => (
+            <ul
+              key={copy}
+              className={`collab-track m-0 flex list-none items-center p-0 ${
+                copy === 1 ? "collab-dup" : ""
+              }`}
+              aria-label={copy === 0 ? "Collaborations" : undefined}
+              aria-hidden={copy === 1 ? true : undefined}
+            >
+              {collaborations.map((c) => (
+                <li key={c.id} className="shrink-0 pr-10">
+                  <button
+                    type="button"
+                    tabIndex={copy === 1 ? -1 : undefined}
+                    onClick={(e) => {
+                      openerRef.current = e.currentTarget;
+                      setActive(c);
+                    }}
+                    aria-label={`${c.org}: view collaboration details`}
+                    aria-haspopup="dialog"
+                    className="collab-btn flex h-9 items-center rounded-md text-ink opacity-55 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <Mark c={c} />
+                  </button>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
+        </div>
       </div>
 
       {active &&

@@ -89,39 +89,43 @@ export default async function DeveloperPage() {
               <EmptyRow label="No projects yet." />
             )}
             {peek.length > 0 && (
-              // Blurred, half-height peek at the rest of the catalogue. The
+              // Top half of the next few cards sliding under a fold: same card
+              // frame as the featured row, lightly blurred and faded out. The
               // cards are decoration (inert, hidden from assistive tech); the
               // overlay link is the real control and goes to /projects.
-              <div
-                className="peek-fade group relative -mt-2 h-40 overflow-hidden"
-                style={{
-                  WebkitMaskImage:
-                    "linear-gradient(to bottom, #000 0%, transparent 92%)",
-                  maskImage:
-                    "linear-gradient(to bottom, #000 0%, transparent 92%)",
-                }}
-              >
+              <div className="group relative -mt-3 h-[11.5rem] overflow-hidden">
                 <div
                   aria-hidden="true"
                   inert
-                  className="pointer-events-none grid select-none grid-cols-1 gap-6 opacity-70 blur-[5px] transition-[filter,opacity] duration-300 group-hover:opacity-90 group-hover:blur-[3px] md:grid-cols-3"
+                  className="pointer-events-none h-full select-none opacity-80 blur-[2.5px] transition-[filter,opacity] duration-300 group-hover:opacity-95 group-hover:blur-[1.5px]"
+                  style={{
+                    WebkitMaskImage:
+                      "linear-gradient(to bottom, #000 25%, transparent 100%)",
+                    maskImage:
+                      "linear-gradient(to bottom, #000 25%, transparent 100%)",
+                  }}
                 >
-                  {peek.map((p, i) => (
-                    <div key={p.id} className={i > 0 ? "hidden md:block" : ""}>
-                      <DevProjectCard p={p} />
-                    </div>
-                  ))}
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                    {peek.map((p, i) => (
+                      <div key={p.id} className={i > 0 ? "hidden md:block" : ""}>
+                        <DevProjectCard p={p} />
+                      </div>
+                    ))}
+                  </div>
                 </div>
                 <Link
                   href="/projects"
                   aria-label="View all projects"
-                  className="absolute inset-0 flex items-end justify-center pb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="absolute inset-0 flex items-end justify-center pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="material-symbols-outlined text-[28px] text-ink opacity-60 transition-all duration-200 group-hover:translate-y-0.5 group-hover:opacity-100"
-                  >
-                    keyboard_arrow_down
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-base/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-ink backdrop-blur-sm transition-colors duration-200 group-hover:border-accent group-hover:text-accent">
+                    View all projects
+                    <span
+                      aria-hidden="true"
+                      className="material-symbols-outlined text-[16px]"
+                    >
+                      arrow_forward
+                    </span>
                   </span>
                 </Link>
               </div>
@@ -133,7 +137,7 @@ export default async function DeveloperPage() {
           <Reveal
             as="section"
             id="collaborations"
-            className="col-span-1 flex flex-col rounded-2xl border border-border p-6 md:col-span-12"
+            className="col-span-1 flex flex-col rounded-2xl border border-border px-5 py-4 md:col-span-12 md:px-6"
           >
             {collaborations.length > 0 ? (
               <CollabStrip collaborations={collaborations} />
