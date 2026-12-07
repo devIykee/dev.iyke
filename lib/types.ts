@@ -47,6 +47,8 @@ export interface Collaboration {
   link_url: string | null;
   // Client, Security Research, Hackathon, Open Source, Community, Partner.
   category?: string | null;
+  // Longer write-up shown in the homepage modal (migration 008).
+  details?: string | null;
   sort_order: number;
 }
 

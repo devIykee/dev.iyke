@@ -304,3 +304,20 @@ select:focus-visible,
   padding: 0.1em 0.35em;
   border-radius: 2px;
 }
+
+/* ---- Collaborations strip: monochrome marks ----
+   Logos are recoloured to a single tone per theme, so a coloured upload still
+   reads as part of the strip. Dark = white mark, light = black mark. */
+.collab-mark {
+  filter: brightness(0);
+}
+[data-theme="dark"] .collab-mark {
+  filter: brightness(0) invert(1);
+}
+.collab-scroll {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.collab-scroll::-webkit-scrollbar {
+  display: none;
+}

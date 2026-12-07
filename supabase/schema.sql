@@ -67,6 +67,8 @@ create table if not exists public.collaborations (
   -- Client, Security Research, Hackathon, Open Source, Community, Partner
   -- (migration 007).
   category   text,
+  -- Longer write-up shown in the homepage modal (migration 008).
+  details    text,
   sort_order integer not null default 0
 );
 

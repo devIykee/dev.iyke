@@ -208,7 +208,18 @@ const COLLAB_CONFIG: ResourceConfig = {
   fields: [
     { name: "org", label: "Organization", type: "text", required: true },
     { name: "role", label: "Role / Contribution", type: "text" },
-    { name: "logo_url", label: "Logo (optional, falls back to a text badge)", type: "image" },
+    {
+      name: "logo_url",
+      label: "Logo (optional, falls back to the name as text)",
+      type: "image",
+      help: "Shown as a single-colour mark in the homepage strip. A transparent SVG or PNG of just the logo works best.",
+    },
+    {
+      name: "details",
+      label: "Details (shown when the logo is clicked)",
+      type: "textarea",
+      help: "Optional longer write-up for the popup. Plain text; blank lines make paragraphs.",
+    },
     {
       name: "category",
       label: "Category",
