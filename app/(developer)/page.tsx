@@ -94,7 +94,7 @@ export default async function DeveloperPage() {
           >
             <header className="flex items-end justify-between border-b border-border pb-4">
               <h3 className="m-0 text-h3 uppercase tracking-widest text-ink">
-                <span className="mr-2 text-accent">//</span> Software Products
+                Software Products
               </h3>
             </header>
             {featured.length > 0 ? (
@@ -175,7 +175,7 @@ export default async function DeveloperPage() {
           >
             <header className="mb-6 border-b border-border pb-4">
               <h3 className="m-0 text-h3 uppercase tracking-widest text-ink">
-                <span className="mr-2 text-accent">//</span> Toolkit
+                Toolkit
               </h3>
             </header>
             {toolkit.length > 0 ? (

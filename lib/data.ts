@@ -133,6 +133,7 @@ export async function getMotionProjects(): Promise<MotionProject[]> {
   const { data, error } = await supabase
     .from("motion_projects")
     .select("*")
+    .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
   if (error) {
     console.error("[data] motion_projects:", error.message);

@@ -176,6 +176,7 @@ const MOTION_CONFIG: ResourceConfig = {
   plural: "Motion",
   primaryField: "title",
   secondaryField: "description",
+  reorderable: true,
   fields: [
     { name: "title", label: "Title", type: "text", required: true },
     { name: "description", label: "Description", type: "textarea", rows: 5 },

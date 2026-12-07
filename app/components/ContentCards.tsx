@@ -55,7 +55,7 @@ export function DevProjectCard({
 }
 
 /**
- * Motion case-study card — the embed-based card used in the Case Studies grid,
+ * Motion card — the embed-based card used in the grid under the lead video on /motion,
  * the /motion/work archive, and tag showcase pages.
  */
 export function MotionCaseStudyCard({ p }: { p: MotionProject }) {

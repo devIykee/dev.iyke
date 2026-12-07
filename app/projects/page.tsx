@@ -46,7 +46,7 @@ export default async function AllProjectsPage() {
               Back to home
             </Link>
             <h1 className="m-0 text-h2 uppercase tracking-widest text-ink">
-              <span className="mr-2 text-accent">//</span> All Software Products
+              All Software Products
             </h1>
             <p className="m-0 text-sm text-muted">
               {projects.length} software product

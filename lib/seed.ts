@@ -312,6 +312,7 @@ export const seedMotionProjects: MotionProject[] = [
     youtube_id: "dQw4w9WgXcQ",
     thumbnail_url: null,
     created_at: "2026-01-01T00:00:00Z",
+    sort_order: 0,
   },
   {
     id: "seed-motion-2",
@@ -321,6 +322,7 @@ export const seedMotionProjects: MotionProject[] = [
     youtube_id: "dQw4w9WgXcQ",
     thumbnail_url: null,
     created_at: "2026-01-02T00:00:00Z",
+    sort_order: 1,
   },
   {
     id: "seed-motion-3",
@@ -330,6 +332,7 @@ export const seedMotionProjects: MotionProject[] = [
     youtube_id: "dQw4w9WgXcQ",
     thumbnail_url: null,
     created_at: "2026-01-03T00:00:00Z",
+    sort_order: 2,
   },
 ];
 
