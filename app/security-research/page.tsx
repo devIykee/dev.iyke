@@ -154,7 +154,7 @@ export default async function SecurityResearchPage() {
           {/* ---- Introduction + How I work (two columns on desktop) ---- */}
           <div
             id="overview"
-            className="mb-12 border-b border-border pb-10 scroll-mt-24"
+            className="mb-12 border-b border-border pb-12 scroll-mt-24"
           >
             <Link
               href="/"
@@ -166,8 +166,8 @@ export default async function SecurityResearchPage() {
               Back to engineering portfolio
             </Link>
 
-            <div className="mt-6 grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="flex flex-col gap-5 lg:col-span-5">
+            <div className="mt-8 grid items-center gap-16 lg:grid-cols-12 lg:gap-20">
+              <div className="flex flex-col gap-5 lg:col-span-7">
                 <h1 className="m-0 text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl md:text-5xl">
                   <span className="mr-3 text-accent">//</span>
                   Security Research
@@ -201,34 +201,25 @@ export default async function SecurityResearchPage() {
                 </div>
               </div>
 
-              <aside
-                id="methodology"
-                className="rounded-2xl border border-border p-5 scroll-mt-24 sm:p-6 lg:col-span-7"
-              >
+              <aside className="hidden lg:col-span-5 lg:block">
                 <h2 className="m-0 text-sm font-bold uppercase tracking-widest text-ink">
                   <span className="mr-2 text-accent">//</span> How I work
                 </h2>
-                <p className="m-0 mt-2 text-xs leading-relaxed text-muted sm:text-sm">
-                  The mechanical steps run as scripts so I am not retyping them
-                  every hunt. Verification is fork,{" "}
-                  <code className="text-ink">eth_call</code>, or a local Foundry
-                  test. I do not touch live state, and nothing goes public before
-                  it is patched.
+                <p className="m-0 mt-3 text-sm text-muted">
+                  The steps I run on every hunt.
                 </p>
-                <ol className="m-0 mt-5 grid list-none grid-cols-1 gap-x-6 gap-y-3.5 p-0 sm:grid-cols-2">
+                <ol className="m-0 mt-6 list-none p-0">
                   {METHODOLOGY.map((m) => (
-                    <li key={m.step} className="flex gap-3">
-                      <span className="w-5 shrink-0 text-[11px] font-bold leading-5 text-accent">
+                    <li
+                      key={m.step}
+                      className="flex items-baseline gap-5 border-t border-border py-3.5 first:border-t-0 first:pt-0 last:pb-0"
+                    >
+                      <span className="w-6 shrink-0 text-base font-bold tabular-nums text-accent">
                         {m.step}
                       </span>
-                      <div className="min-w-0">
-                        <h3 className="m-0 text-[11px] font-bold uppercase tracking-wider text-ink">
-                          {m.title}
-                        </h3>
-                        <p className="m-0 mt-0.5 text-xs leading-snug text-muted">
-                          {m.body}
-                        </p>
-                      </div>
+                      <span className="text-base leading-relaxed text-ink">
+                        {m.title}
+                      </span>
                     </li>
                   ))}
                 </ol>
@@ -239,12 +230,49 @@ export default async function SecurityResearchPage() {
           {/* ---- At a glance ---- */}
           <Reveal
             as="section"
-            className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4"
+            className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4"
           >
             <Stat value={String(highs)} label="High findings" />
             <Stat value={String(others)} label="Medium and trust" />
             <Stat value="~30" label="Protocols reviewed" />
             <Stat value="1" label="Fix shipped" />
+          </Reveal>
+
+          {/* ---- Methodology (full steps; the nav pill points here) ---- */}
+          <Reveal
+            as="section"
+            id="methodology"
+            className="mb-10 flex flex-col gap-8 rounded-2xl border border-t-4 border-border border-t-accent p-6 scroll-mt-24 md:p-8"
+          >
+            <header className="border-b border-border pb-5">
+              <h2 className="m-0 text-h3 uppercase tracking-widest text-ink">
+                <span className="mr-2 text-accent">//</span> How I work
+              </h2>
+              <p className="m-0 mt-3 max-w-3xl text-sm leading-relaxed text-muted">
+                The mechanical steps run as scripts so I am not retyping them
+                every hunt. Verification is fork,{" "}
+                <code className="text-ink">eth_call</code>, or a local Foundry
+                test. I do not touch live state, and nothing goes public before
+                it is patched.
+              </p>
+            </header>
+            <ol className="m-0 grid list-none grid-cols-1 gap-x-10 gap-y-6 p-0 md:grid-cols-2">
+              {METHODOLOGY.map((m) => (
+                <li key={m.step} className="flex gap-4">
+                  <span className="w-6 shrink-0 text-sm font-bold tabular-nums text-accent">
+                    {m.step}
+                  </span>
+                  <div>
+                    <h3 className="m-0 text-sm font-bold uppercase tracking-wider text-ink">
+                      {m.title}
+                    </h3>
+                    <p className="m-0 mt-2 text-sm leading-relaxed text-muted">
+                      {m.body}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </Reveal>
 
           {/* ---- Findings, writeups, tooling ---- */}

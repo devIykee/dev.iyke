@@ -78,16 +78,16 @@ export const DEFAULT_PERSONA_SETTINGS: Record<Persona, PersonaSettings> = {
   motion: {
     persona: "motion",
     show_hero: false,
-    display_name: "Motion",
-    intro_title: "Motion",
+    display_name: "Reel",
+    intro_title: "Reel",
     intro_line:
       "Demo videos of products I built for hackathons: Covenant on Stacks, Skimflow on Arc, and TradeGuard on Binance Agent OS.",
   },
   writer: {
     persona: "writer",
     show_hero: false,
-    display_name: "Writer",
-    intro_title: "Writer",
+    display_name: "Notes",
+    intro_title: "Notes",
     intro_line:
       "I write about security research: bugs I found, how I rated them, and tools I have built. Every piece says what I tested and where the claim stops.",
   },

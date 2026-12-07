@@ -58,7 +58,7 @@ test("theme toggle flips and persists", async ({ page }) => {
 test("persona switcher dropdown navigates", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /open navigation menu/i }).click();
-  await page.getByRole("menuitem", { name: /writer/i }).click();
+  await page.getByRole("menuitem", { name: /notes|writer/i }).click();
   await expect(page).toHaveURL(/\/writer$/);
 });
 

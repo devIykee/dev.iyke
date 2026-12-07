@@ -1,5 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { getAllPersonaSettings } from "@/lib/data";
+import { displayNamesFrom, PERSONAS } from "@/lib/personas";
+import type { Persona } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -9,7 +12,9 @@ export const metadata: Metadata = {
  * Custom 404, styled to the design system (Developer terminal aesthetic). Common
  * landing spot for stale /writer/[slug] links, so it offers a route back.
  */
-export default function NotFound() {
+export default async function NotFound() {
+  const names = displayNamesFrom(await getAllPersonaSettings());
+
   return (
     <div
       data-persona="developer"
@@ -33,24 +38,24 @@ export default function NotFound() {
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Link
-          href="/"
-          className="border border-accent bg-accent px-6 py-2 text-label uppercase text-accent-ink transition-all duration-200 hover:-translate-y-0.5 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          Developer
-        </Link>
-        <Link
-          href="/motion"
-          className="border border-border px-6 py-2 text-label uppercase text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          Motion
-        </Link>
-        <Link
-          href="/writer"
-          className="border border-border px-6 py-2 text-label uppercase text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          Writer
-        </Link>
+        {(["developer", "motion", "writer"] as Persona[]).map((key) => {
+          const href = PERSONAS[key].path;
+          const label = names[key];
+          const primary = key === "developer";
+          return (
+            <Link
+              key={key}
+              href={href}
+              className={
+                primary
+                  ? "border border-accent bg-accent px-6 py-2 text-label uppercase text-accent-ink transition-all duration-200 hover:-translate-y-0.5 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  : "border border-border px-6 py-2 text-label uppercase text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              }
+            >
+              {label}
+            </Link>
+          );
+        })}
       </div>
     </div>
   );
