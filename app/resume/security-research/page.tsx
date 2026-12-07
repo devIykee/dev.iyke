@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import PersonaChrome from "@/app/components/PersonaChrome";
+import PersonaNav from "@/app/components/PersonaNav";
 import PersonaFooter from "@/app/components/PersonaFooter";
 import type { NavSection } from "@/lib/personas";
 
@@ -46,7 +46,7 @@ export default async function SecurityResearchResumePage() {
       data-persona="developer"
       className="relative min-h-screen overflow-x-hidden bg-base pb-28 font-mono text-ink"
     >
-      <PersonaChrome persona="developer" sections={NAV} />
+      <PersonaNav persona="developer" sections={NAV} />
 
       <article className="mx-auto max-w-reading px-6 pt-24 md:pt-28">
         <Link

@@ -12,14 +12,21 @@ import type {
  * Developer project card — the canonical card used in the Projects section, the
  * /projects archive, and tag showcase pages, so they stay pixel-identical.
  */
-export function DevProjectCard({ p }: { p: DevProject }) {
+export function DevProjectCard({
+  p,
+  frameClassName = "h-48 border-b border-border bg-elevated",
+}: {
+  p: DevProject;
+  /** Override the screenshot slot, e.g. aspect-video on the security page. */
+  frameClassName?: string;
+}) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border transition-transform duration-200 hover:-translate-y-1">
       <ScreenshotFrame
         src={p.screenshot_url}
         label="IMG_PLACEHOLDER"
         alt={`${p.title} project screenshot`}
-        className="h-48 border-b border-border bg-elevated"
+        className={frameClassName}
         labelClassName="text-muted font-mono tracking-widest"
       />
       <div className="flex flex-1 flex-col bg-base p-4">

@@ -16,10 +16,10 @@ Browser ──> /admin (client) ──> /api/admin/* ──(session check, servi
 | --- | --- | --- | --- |
 | `/` | `app/(developer)/page.tsx` | Static, ISR every 600 s | Hero, featured projects, projects peek, toolkit, collaborations with section `dev` or `community` |
 | `/projects` | `app/projects/page.tsx` | Static, ISR every 600 s | Every project with category `dev` |
-| `/security-research` | `app/security-research/page.tsx` | Static, ISR every 600 s | Projects with category `security`, grouped High, Medium, Trust, Tooling; collaborations with section `security` under "Disclosed to" |
-| `/motion` | `app/motion/page.tsx` | Static (no interval) | Motion reel, hero photo and tags |
+| `/security-research` | `app/security-research/page.tsx` | Static, ISR every 600 s | Intro and "How I work" share the hero (two columns on desktop); findings grouped High, Medium, Trust, Tooling, each with a 16:9 cover; collaborations with section `security` under "Disclosed to" |
+| `/motion` | `app/motion/page.tsx` | Static (no interval) | Reel and videos; full hero or a slim intro, depending on `persona_settings.show_hero` |
 | `/motion/work` | `app/motion/work/page.tsx` | Static (no interval) | All motion projects |
-| `/writer` | `app/writer/page.tsx` | Static (no interval) | Published articles, hero photo and tags |
+| `/writer` | `app/writer/page.tsx` | Static (no interval) | Published articles; full hero or a slim intro, depending on `persona_settings.show_hero` |
 | `/writer/articles` | `app/writer/articles/page.tsx` | Static (no interval) | All published articles |
 | `/writer/[slug]` | `app/writer/[slug]/page.tsx` | Dynamic (every request) | One published article rendered from Markdown |
 | `/tags/[slug]` | `app/tags/[slug]/page.tsx` | Dynamic | Every project, motion project and published article carrying the tag, plus the tag's showcase intro |
@@ -29,7 +29,7 @@ Browser ──> /admin (client) ──> /api/admin/* ──(session check, servi
 
 ### Layout and navigation
 
-Every public page is wrapped in `PersonaChrome` (`app/components/PersonaChrome.tsx`). It renders the theme toggle, a menu drawer with links to the Developer, Motion and Writer personas and to Security Research, and a floating pill nav of in-page section anchors. The pill only appears when a page passes two or more sections, so sub-pages (`/projects`, `/motion/work`, `/writer/articles`, `/writer/[slug]`) pass none and show a Back link instead. Section lists per persona are in `lib/personas.ts`.
+Every public page is wrapped in `PersonaNav` (`app/components/PersonaNav.tsx`), a server wrapper around the client `PersonaChrome`. It renders the theme toggle, a menu drawer with links to the three personas and to Security Research, and a floating pill nav of in-page section anchors. Persona labels in the drawer come from `persona_settings.display_name`. The pill only appears when a page passes two or more sections, so sub-pages (`/projects`, `/motion/work`, `/writer/articles`, `/writer/[slug]`) pass none and show a Back link instead. Default section lists and taglines are in `lib/personas.ts`.
 
 The theme is stored on `<html data-theme>` and in localStorage, set before paint by a script in the root layout. Colours come from semantic tokens (`bg-base`, `surface`, `ink`, `muted`, `border`, `accent`) defined as CSS variables, so components do not hardcode light or dark colours.
 
@@ -41,6 +41,7 @@ All reads go through `lib/data.ts`, which is server-only:
 - `getCollaborations`, `getCollaborationsIn(sections)`
 - `getMotionProjects`, `getWriterPosts` (drafts filtered out), `getWriterPostBySlug` (returns null for drafts)
 - `getToolkitItems`, `getHeroTags`, `getHeroTagsBySlug`, `getTagShowcase`, `getAllTagSlugs`
+- `getAllPersonaSettings`, `getPersonaSetting` (hero visibility, display names and intro copy; falls back to `DEFAULT_PERSONA_SETTINGS` in `lib/personas.ts`)
 
 Routing between sections uses the explicit columns, `dev_projects.category` and `collaborations.section`. `projectCategory()` and `collabSection()` fall back to the older signals (the `security-research` tag, or the collaboration label "Security Research" / "Community") only for rows where the column is empty. Tags are never used to decide which list a card appears in.
 
@@ -57,7 +58,7 @@ Hero photos are read by `lib/hero.ts` from Storage path `hero/<persona>` in the 
 
 ## Admin writes
 
-Each content type has a route under `app/api/admin/`: `dev-projects`, `motion-projects`, `writer-posts`, `collaborations`, `toolkit-items`, `hero-tags`, `tag-showcases`, `hero`, `upload`, plus `login` and `logout`. Every write route starts with `requireAdmin()` (`lib/admin-api.ts`), which returns 401 without a valid session and 503 when the service-role key is not configured. Input is validated server-side (for example severity through `lib/severity.ts` and category or section through `parseChoice` in `lib/categories.ts`).
+Each content type has a route under `app/api/admin/`: `dev-projects`, `motion-projects`, `writer-posts`, `collaborations`, `toolkit-items`, `hero-tags`, `tag-showcases`, `hero`, `persona-settings`, `upload`, plus `login` and `logout`. Every write route starts with `requireAdmin()` (`lib/admin-api.ts`), which returns 401 without a valid session and 503 when the service-role key is not configured. Input is validated server-side (for example severity through `lib/severity.ts` and category or section through `parseChoice` in `lib/categories.ts`).
 
 ## Caching and revalidation
 
@@ -74,12 +75,13 @@ Admin API routes call `revalidatePath` after a successful write:
 | `writer-posts` | `/writer`, `/writer/<slug>` |
 | `hero-tags` | the persona's page and `/tags/<slug>`; reorder and delete revalidate `/`, `/motion`, `/writer` |
 | `tag-showcases` | `/tags/<slug>` |
+| `persona-settings` | layout-level `/`, plus `/`, `/projects`, `/security-research`, `/motion`, `/motion/work`, `/writer`, `/writer/articles` |
+| `hero` | the persona's home page (`/` , `/motion` or `/writer`) |
 
 Known gaps, documented as the code behaves today:
 
 - Direct database writes (Supabase SQL editor, scripts, migrations) skip revalidation entirely. ISR pages pick the change up within 10 minutes; the static pages without an interval (`/motion`, `/motion/work`, `/writer`, `/writer/articles`) keep the old content until the next admin write that revalidates them, or the next deploy.
 - `writer-posts` does not revalidate `/writer/articles`, and `motion-projects` does not revalidate `/motion/work`, so those two listing pages can lag behind admin edits until a redeploy.
-- Replacing a hero photo (`/api/admin/hero`) does not call `revalidatePath`; the new photo shows once the page is next regenerated.
 
 After saving, the admin client also calls `router.refresh()` so the dashboard itself shows fresh rows.
 

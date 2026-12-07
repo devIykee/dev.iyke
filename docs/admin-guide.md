@@ -20,7 +20,7 @@ If the server is missing `ADMIN_PASSCODE` or `ADMIN_SESSION_SECRET`, sign-in ret
   - Write: Stories
   - Portfolio: Projects, Security findings, Motion
   - Collaborations: Dev & community, Security
-  - Site: Toolkit, Tags, Hero photos
+  - Site: Toolkit, Tags, Hero & sections
 - Each item shows a live count; Stories also shows how many drafts exist.
 - Bottom of the sidebar: View site, the light/dark toggle, Log out.
 
@@ -49,7 +49,7 @@ Published stories appear on `/writer`, at `/writer/<slug>` and on the tag pages 
 Projects and security findings share one table and one form; the sidebar shows them as two lists.
 
 1. Projects (things you built) or Security findings, then New.
-2. Fill Title, Description and an optional Screenshot (paste a URL or Upload).
+2. Fill Title, Description and an optional Screenshot (paste a URL or Upload). Findings on `/security-research` show the screenshot as a 16:9 cover at the top of the card; if it is empty the card shows a blank placeholder.
 3. In Settings:
    - Section: Developer, Security research, Motion or Writing. This decides where the card is listed. New entries from Security findings default to Security research; from Projects, to Developer. Changing it moves the card to the other list.
    - Severity (only for Security research): High, Medium, Trust model, Tooling, or Not set (shown under Tooling). This is the heading the card sits under on `/security-research`.
@@ -82,9 +82,16 @@ Any empty write-up field is hidden in the public popup. Rows show "No write-up",
 
 Image fields accept a pasted URL or an Upload button. Uploads go to Supabase Storage (`media` bucket) and the returned public URL fills the field. Limits: 5 MB, PNG, JPEG, WebP, SVG or GIF. Collaboration logos are drawn as a single-colour mark in the strip, so a transparent SVG or PNG of just the mark works best; without a logo the name is shown as text.
 
-## Hero photos
+## Hero and sections
 
-Hero photos has one slot each for Developer, Motion and Writer. Choose a file to replace that persona's photo (same 5 MB and format limits). The file is stored at a fixed path per persona, so replacing it needs no other change. Until a photo is uploaded the bundled profile photo is used. The page may take until its next regeneration to show the new photo.
+Hero & sections has one card each for Developer, Motion and Writer.
+
+- Photo: choose a file to replace that persona's hero photo (same 5 MB and format limits). The file is stored at a fixed path per persona. Until a photo is uploaded the bundled profile photo is used.
+- Show hero: when on, the persona home shows the full-page photo and greeting. When off, it shows a slim intro instead (title, a short line, and a count such as "7 articles"). Motion and Writer ship with the hero off; Developer ships with it on.
+- Display name: the name visitors see in the menu, page titles, metadata and "Back to …" links. Changing it does not change the URL: Motion stays at `/motion` and Writer at `/writer`.
+- Intro title and intro line: the heading and one or two sentences on the slim intro. The title falls back to the display name if you leave it empty.
+
+Save on each card writes the settings and refreshes every public page, including the nav. Rename a section here when you have chosen a new name; do not change the path by hand.
 
 ## Tags
 

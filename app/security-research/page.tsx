@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import PersonaChrome from "@/app/components/PersonaChrome";
+import PersonaNav from "@/app/components/PersonaNav";
 import PersonaFooter from "@/app/components/PersonaFooter";
 import Reveal from "@/app/components/Reveal";
 import { DevProjectCard, EmptyRow } from "@/app/components/ContentCards";
@@ -147,14 +147,14 @@ export default async function SecurityResearchPage() {
       data-persona="developer"
       className="relative min-h-screen bg-base font-mono text-ink"
     >
-      <PersonaChrome persona="developer" sections={NAV} />
+      <PersonaNav persona="developer" sections={NAV} />
 
       <div className="page-enter overflow-x-hidden pb-28">
         <main className="mx-auto max-w-bento px-4 pt-24 md:px-margin md:pt-28">
-          {/* ---- Introduction ---- */}
+          {/* ---- Introduction + How I work (two columns on desktop) ---- */}
           <div
             id="overview"
-            className="mb-12 flex flex-col gap-5 border-b border-border pb-10 scroll-mt-24"
+            className="mb-12 border-b border-border pb-10 scroll-mt-24"
           >
             <Link
               href="/"
@@ -166,36 +166,73 @@ export default async function SecurityResearchPage() {
               Back to engineering portfolio
             </Link>
 
-            <h1 className="m-0 text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl md:text-5xl">
-              <span className="mr-3 text-accent">//</span>
-              Security Research
-            </h1>
+            <div className="mt-6 grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="flex flex-col gap-5 lg:col-span-5">
+                <h1 className="m-0 text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl md:text-5xl">
+                  <span className="mr-3 text-accent">//</span>
+                  Security Research
+                </h1>
 
-            <p
-              className={`m-0 max-w-3xl text-lg leading-relaxed ${
-                isPlaceholder ? "italic text-muted" : "text-muted"
-              }`}
-            >
-              {blurb ||
-                "Smart contract audits and vulnerability research on EVM protocols."}
-            </p>
+                <p
+                  className={`m-0 text-lg leading-relaxed ${
+                    isPlaceholder ? "italic text-muted" : "text-muted"
+                  }`}
+                >
+                  {blurb ||
+                    "Smart contract audits and vulnerability research on EVM protocols."}
+                </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href={RESUME_HREF}
-                className="inline-flex items-center gap-2 rounded-full border border-accent bg-accent px-6 py-3 text-sm font-semibold uppercase tracking-wide text-accent-ink transition-all duration-200 hover:-translate-y-0.5 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base"
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <Link
+                    href={RESUME_HREF}
+                    className="inline-flex items-center gap-2 rounded-full border border-accent bg-accent px-6 py-3 text-sm font-semibold uppercase tracking-wide text-accent-ink transition-all duration-200 hover:-translate-y-0.5 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">
+                      description
+                    </span>
+                    Security Résumé
+                  </Link>
+                  <a
+                    href="mailto:eokorie1911@gmail.com"
+                    className="inline-flex items-center gap-2 rounded-full border border-accent px-6 py-3 text-sm font-semibold uppercase tracking-wide text-accent transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base"
+                  >
+                    Get in touch
+                  </a>
+                </div>
+              </div>
+
+              <aside
+                id="methodology"
+                className="rounded-2xl border border-border p-5 scroll-mt-24 sm:p-6 lg:col-span-7"
               >
-                <span className="material-symbols-outlined text-[18px]">
-                  description
-                </span>
-                Security Résumé
-              </Link>
-              <a
-                href="mailto:eokorie1911@gmail.com"
-                className="inline-flex items-center gap-2 rounded-full border border-accent px-6 py-3 text-sm font-semibold uppercase tracking-wide text-accent transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base"
-              >
-                Get in touch
-              </a>
+                <h2 className="m-0 text-sm font-bold uppercase tracking-widest text-ink">
+                  <span className="mr-2 text-accent">//</span> How I work
+                </h2>
+                <p className="m-0 mt-2 text-xs leading-relaxed text-muted sm:text-sm">
+                  The mechanical steps run as scripts so I am not retyping them
+                  every hunt. Verification is fork,{" "}
+                  <code className="text-ink">eth_call</code>, or a local Foundry
+                  test. I do not touch live state, and nothing goes public before
+                  it is patched.
+                </p>
+                <ol className="m-0 mt-5 grid list-none grid-cols-1 gap-x-6 gap-y-3.5 p-0 sm:grid-cols-2">
+                  {METHODOLOGY.map((m) => (
+                    <li key={m.step} className="flex gap-3">
+                      <span className="w-5 shrink-0 text-[11px] font-bold leading-5 text-accent">
+                        {m.step}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="m-0 text-[11px] font-bold uppercase tracking-wider text-ink">
+                          {m.title}
+                        </h3>
+                        <p className="m-0 mt-0.5 text-xs leading-snug text-muted">
+                          {m.body}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </aside>
             </div>
           </div>
 
@@ -208,43 +245,6 @@ export default async function SecurityResearchPage() {
             <Stat value={String(others)} label="Medium and trust" />
             <Stat value="~30" label="Protocols reviewed" />
             <Stat value="1" label="Fix shipped" />
-          </Reveal>
-
-          {/* ---- Methodology ---- */}
-          <Reveal
-            as="section"
-            id="methodology"
-            className="mb-6 flex flex-col gap-6 rounded-2xl border border-t-4 border-border border-t-accent p-6"
-          >
-            <header className="border-b border-border pb-4">
-              <h2 className="m-0 text-h3 uppercase tracking-widest text-ink">
-                <span className="mr-2 text-accent">//</span> How I work
-              </h2>
-              <p className="m-0 mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-                The mechanical steps run as scripts so I am not retyping them
-                every hunt. Verification is fork,{" "}
-                <code className="text-ink">eth_call</code>, or a local Foundry
-                test. I do not touch live state, and nothing goes public before
-                it is patched.
-              </p>
-            </header>
-            <ol className="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2">
-              {METHODOLOGY.map((m) => (
-                <li key={m.step} className="flex gap-4">
-                  <span className="shrink-0 text-sm font-bold text-accent">
-                    {m.step}
-                  </span>
-                  <div>
-                    <h3 className="m-0 text-sm font-bold uppercase tracking-wider text-ink">
-                      {m.title}
-                    </h3>
-                    <p className="m-0 mt-1.5 text-sm leading-relaxed text-muted">
-                      {m.body}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
           </Reveal>
 
           {/* ---- Findings, writeups, tooling ---- */}
@@ -275,7 +275,7 @@ export default async function SecurityResearchPage() {
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                     {group.items.map((p, i) => (
                       <Reveal key={p.id} delay={i * 40}>
-                        <DevProjectCard p={p} />
+                        <DevProjectCard p={p} frameClassName="aspect-video border-b border-border bg-elevated" />
                       </Reveal>
                     ))}
                   </div>

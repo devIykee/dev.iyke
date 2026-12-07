@@ -1,4 +1,4 @@
-import type { Persona } from "./types";
+import type { Persona, PersonaSettings } from "./types";
 
 export interface NavSection {
   label: string;
@@ -65,3 +65,46 @@ export const PERSONAS: Record<Persona, PersonaConfig> = {
 };
 
 export const PERSONA_ORDER: Persona[] = ["motion", "developer", "writer"];
+
+/** Fallback display settings when Supabase is unset or the query fails. */
+export const DEFAULT_PERSONA_SETTINGS: Record<Persona, PersonaSettings> = {
+  developer: {
+    persona: "developer",
+    show_hero: true,
+    display_name: "Developer",
+    intro_title: "Developer",
+    intro_line: "",
+  },
+  motion: {
+    persona: "motion",
+    show_hero: false,
+    display_name: "Motion",
+    intro_title: "Motion",
+    intro_line:
+      "Demo videos of products I built for hackathons: Covenant on Stacks, Skimflow on Arc, and TradeGuard on Binance Agent OS.",
+  },
+  writer: {
+    persona: "writer",
+    show_hero: false,
+    display_name: "Writer",
+    intro_title: "Writer",
+    intro_line:
+      "I write about security research: bugs I found, how I rated them, and tools I have built. Every piece says what I tested and where the claim stops.",
+  },
+};
+
+export function siteTitleFrom(
+  settings: Record<Persona, PersonaSettings>
+): string {
+  return `Iyke: ${settings.developer.display_name} · ${settings.motion.display_name} · ${settings.writer.display_name}`;
+}
+
+export function displayNamesFrom(
+  settings: Record<Persona, PersonaSettings>
+): Record<Persona, string> {
+  return {
+    developer: settings.developer.display_name,
+    motion: settings.motion.display_name,
+    writer: settings.writer.display_name,
+  };
+}

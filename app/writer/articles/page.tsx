@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import PersonaChrome from "@/app/components/PersonaChrome";
+import PersonaNav from "@/app/components/PersonaNav";
 import PersonaFooter from "@/app/components/PersonaFooter";
 import { EmptyRow } from "@/app/components/ContentCards";
-import { getWriterPosts } from "@/lib/data";
+import { getWriterPosts, getPersonaSetting } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "All Articles",
   description: "The complete writing archive.",
 };
+
 
 function formatDate(iso: string): string {
   const d = new Date(iso + "T00:00:00Z");
@@ -21,14 +22,17 @@ function formatDate(iso: string): string {
 }
 
 export default async function AllArticlesPage() {
-  const posts = await getWriterPosts();
+  const [posts, settings] = await Promise.all([
+    getWriterPosts(),
+    getPersonaSetting("writer"),
+  ]);
 
   return (
     <div
       data-persona="writer"
       className="relative min-h-screen bg-base font-serif text-ink"
     >
-      <PersonaChrome persona="writer" sections={[]} />
+      <PersonaNav persona="writer" sections={[]} />
 
       <div className="page-enter overflow-x-hidden pb-28">
         <main id="articles" className="mx-auto max-w-reading px-6 pt-24 md:pt-28">
@@ -40,7 +44,7 @@ export default async function AllArticlesPage() {
               <span className="material-symbols-outlined text-[16px]">
                 arrow_back
               </span>
-              Back to Writer
+              Back to {settings.display_name}
             </Link>
             <h1 className="m-0 font-serif text-h2 font-bold text-ink">
               All Articles

@@ -1,21 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PersonaHeader from "@/app/components/PersonaHeader";
-import PersonaChrome from "@/app/components/PersonaChrome";
+import PersonaNav from "@/app/components/PersonaNav";
 import PersonaFooter from "@/app/components/PersonaFooter";
+import SectionIntro from "@/app/components/SectionIntro";
 import Reveal from "@/app/components/Reveal";
 import SocialLinks from "@/app/components/SocialLinks";
 import { EmptyRow } from "@/app/components/ContentCards";
-import { getWriterPosts, getHeroTags } from "@/lib/data";
+import { getWriterPosts, getHeroTags, getPersonaSetting } from "@/lib/data";
 import { getHeroImage } from "@/lib/hero";
 
 // Articles listed before the "Show More" CTA links to the full archive.
 const ARTICLES_PREVIEW = 5;
 
-export const metadata: Metadata = {
-  title: "Writer",
-  description: "Crafting narratives that convert and connect.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPersonaSetting("writer");
+  return {
+    title: settings.display_name,
+    description:
+      settings.intro_line.trim() ||
+      "I write about security research: bugs I found, how I rated them, and tools I have built.",
+  };
+}
 
 // Formats an ISO date as "June 1, 2026" without pulling in a date library.
 function formatDate(iso: string): string {
@@ -29,26 +35,45 @@ function formatDate(iso: string): string {
 }
 
 export default async function WriterPage() {
-  const [posts, heroImage, tags] = await Promise.all([
+  const [posts, heroImage, tags, settings] = await Promise.all([
     getWriterPosts(),
     getHeroImage("writer"),
     getHeroTags("writer"),
+    getPersonaSetting("writer"),
   ]);
   const previewPosts = posts.slice(0, ARTICLES_PREVIEW);
   const hasMorePosts = posts.length > ARTICLES_PREVIEW;
+  const introTitle = settings.intro_title.trim() || settings.display_name;
+  const countLabel =
+    posts.length > 0
+      ? `${posts.length} article${posts.length === 1 ? "" : "s"}`
+      : undefined;
 
   return (
     <div
       data-persona="writer"
       className="relative min-h-screen bg-base font-serif text-ink"
     >
-      <PersonaChrome persona="writer" />
+      <PersonaNav persona="writer" />
 
       <div className="page-enter overflow-x-hidden pb-28">
-        <PersonaHeader persona="writer" imageSrc={heroImage} tags={tags} />
+        {settings.show_hero ? (
+          <PersonaHeader persona="writer" imageSrc={heroImage} tags={tags} />
+        ) : (
+          <SectionIntro
+            persona="writer"
+            title={introTitle}
+            line={settings.intro_line}
+            countLabel={countLabel}
+          />
+        )}
 
         {/* Single, narrow, centered reading rail — max 720px */}
-        <main className="mx-auto max-w-reading px-6 pt-16">
+        <main
+          className={`mx-auto max-w-reading px-6 ${
+            settings.show_hero ? "pt-16" : "pt-10 md:pt-12"
+          }`}
+        >
         {/* ARTICLES */}
         <Reveal as="section" id="articles">
           <h3 className="m-0 mb-8 font-serif text-h2 font-bold text-ink">

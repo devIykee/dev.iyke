@@ -28,6 +28,7 @@ import ThemeToggle from "./ThemeToggle";
 export default function PersonaChrome({
   persona,
   sections,
+  displayNames,
 }: {
   persona: Persona;
   /**
@@ -37,6 +38,8 @@ export default function PersonaChrome({
    * that do not exist. Styling and behaviour are unchanged.
    */
   sections?: NavSection[];
+  /** Public names from persona_settings; falls back to the hardcoded defaults. */
+  displayNames?: Partial<Record<Persona, string>>;
 }) {
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false); // hide-on-scroll-down
@@ -165,6 +168,7 @@ export default function PersonaChrome({
                 {PERSONA_ORDER.map((key) => {
                   const p = PERSONAS[key];
                   const isActive = key === persona;
+                  const name = displayNames?.[key] || p.name;
                   return (
                     <li key={key} role="none">
                       <Link
@@ -184,7 +188,7 @@ export default function PersonaChrome({
                         >
                           {p.icon}
                         </span>
-                        <span className="text-label uppercase">{p.name}</span>
+                        <span className="text-label uppercase">{name}</span>
                       </Link>
                     </li>
                   );

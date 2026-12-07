@@ -10,24 +10,37 @@ function trackConsoleErrors(page: Page): string[] {
   return errors;
 }
 
-const PERSONAS = [
-  { path: "/", tagline: "architecting scalable" },
-  { path: "/motion", tagline: "bringing interfaces to life" },
-  { path: "/writer", tagline: "crafting narratives" },
-];
-
 test.describe("persona pages", () => {
-  for (const p of PERSONAS) {
-    test(`${p.path} loads with hero + no console errors`, async ({ page }) => {
-      const errors = trackConsoleErrors(page);
-      await page.goto(p.path);
-      await expect(page.getByRole("heading", { name: /Hello, I'm Iyke/i })).toBeVisible();
-      await expect(page.getByText(new RegExp(p.tagline, "i"))).toBeVisible();
-      // Section nav pill is present.
-      await expect(page.getByRole("navigation", { name: /section navigation/i })).toBeVisible();
-      expect(errors, `console errors on ${p.path}: ${errors.join("; ")}`).toEqual([]);
-    });
-  }
+  test("/ loads with the full hero + no console errors", async ({ page }) => {
+    const errors = trackConsoleErrors(page);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: /Hello, I'm Iyke/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /I ship production Solana programs/i })
+    ).toBeVisible();
+    await expect(page.getByRole("navigation", { name: /section navigation/i })).toBeVisible();
+    expect(errors, `console errors on /: ${errors.join("; ")}`).toEqual([]);
+  });
+
+  test("/motion loads a slim intro instead of the full hero", async ({ page }) => {
+    const errors = trackConsoleErrors(page);
+    await page.goto("/motion");
+    await expect(page.getByRole("heading", { name: /Hello, I'm Iyke/i })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText(/Covenant on Stacks/i)).toBeVisible();
+    await expect(page.getByRole("navigation", { name: /section navigation/i })).toBeVisible();
+    expect(errors, `console errors on /motion: ${errors.join("; ")}`).toEqual([]);
+  });
+
+  test("/writer loads a slim intro instead of the full hero", async ({ page }) => {
+    const errors = trackConsoleErrors(page);
+    await page.goto("/writer");
+    await expect(page.getByRole("heading", { name: /Hello, I'm Iyke/i })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText(/security research/i).first()).toBeVisible();
+    await expect(page.getByRole("navigation", { name: /section navigation/i })).toBeVisible();
+    expect(errors, `console errors on /writer: ${errors.join("; ")}`).toEqual([]);
+  });
 });
 
 test("theme toggle flips and persists", async ({ page }) => {

@@ -88,13 +88,13 @@ app/
   (developer)/page.tsx     Developer homepage
   projects/                All engineering projects
   security-research/       Findings by severity + security collaborations
-  motion/, motion/work/    Motion persona
-  writer/, writer/articles/, writer/[slug]/   Writer persona and articles
+  motion/, motion/work/    Motion section (display name is editable in admin)
+  writer/, writer/articles/, writer/[slug]/   Writer section and articles (display name is editable in admin)
   tags/[slug]/             Tag showcase pages
   resume/security-research Security research resume
   admin/                   Sign-in form, dashboard, ResourceManager, TagsManager, HeroManager
-  api/admin/               Session-guarded write routes, login, logout, upload, hero
-  components/              Shared UI (PersonaChrome, CollabStrip, ThemeToggle, ...)
+  api/admin/               Session-guarded write routes, login, logout, upload, hero, persona-settings
+  components/              Shared UI (PersonaNav, PersonaChrome, CollabStrip, ThemeToggle, ...)
 lib/                       Data layer, Supabase clients, auth, rate limit, categories, severity, seed
 supabase/                  schema.sql and numbered migrations
 design/                    Design reference

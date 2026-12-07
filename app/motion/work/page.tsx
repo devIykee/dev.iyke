@@ -1,24 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import PersonaChrome from "@/app/components/PersonaChrome";
+import PersonaNav from "@/app/components/PersonaNav";
 import PersonaFooter from "@/app/components/PersonaFooter";
 import { MotionCaseStudyCard } from "@/app/components/ContentCards";
-import { getMotionProjects } from "@/lib/data";
+import { getMotionProjects, getPersonaSetting } from "@/lib/data";
 
-export const metadata: Metadata = {
-  title: "All Motion Work",
-  description: "Every reel and case study in one place.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPersonaSetting("motion");
+  return {
+    title: `All ${settings.display_name} Work`,
+    description: "Every demo and case study in one place.",
+  };
+}
 
 export default async function AllMotionWorkPage() {
-  const projects = await getMotionProjects();
+  const [projects, settings] = await Promise.all([
+    getMotionProjects(),
+    getPersonaSetting("motion"),
+  ]);
 
   return (
     <div
       data-persona="motion"
       className="relative min-h-screen bg-base font-sans text-ink"
     >
-      <PersonaChrome persona="motion" sections={[]} />
+      <PersonaNav persona="motion" sections={[]} />
 
       <div className="page-enter overflow-x-hidden pb-28">
         <main
@@ -33,7 +39,7 @@ export default async function AllMotionWorkPage() {
               <span className="material-symbols-outlined text-[16px]">
                 arrow_back
               </span>
-              Back to Motion
+              Back to {settings.display_name}
             </Link>
             <h1 className="m-0 text-h2 font-black text-ink">All Work</h1>
             <p className="m-0 text-sm text-muted">

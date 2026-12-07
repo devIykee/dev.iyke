@@ -11,6 +11,7 @@ import type {
   HeroTag,
   TagShowcase,
   Persona,
+  PersonaSettings,
 } from "@/lib/types";
 import { SEVERITY_OPTIONS } from "@/lib/severity";
 import { TOOLKIT_ICON_KEYS, TOOLKIT_ICON_LABELS } from "@/lib/icons";
@@ -425,7 +426,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: string }[] }[
     items: [
       { id: "toolkit", label: "Toolkit", icon: "construction" },
       { id: "tags", label: "Tags", icon: "sell" },
-      { id: "hero", label: "Hero photos", icon: "photo_camera" },
+      { id: "hero", label: "Hero & sections", icon: "photo_camera" },
     ],
   },
 ];
@@ -440,6 +441,7 @@ export default function AdminDashboard({
   initialHeroes,
   initialTags,
   initialShowcases,
+  initialSettings,
 }: {
   supabaseReady: boolean;
   initialDev: DevProject[];
@@ -450,6 +452,7 @@ export default function AdminDashboard({
   initialHeroes: Record<Persona, string>;
   initialTags: HeroTag[];
   initialShowcases: TagShowcase[];
+  initialSettings: PersonaSettings[];
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("writer");
@@ -683,8 +686,8 @@ export default function AdminDashboard({
             )}
             {tab === "hero" && (
               <div>
-                <h1 className="m-0 mb-6 text-[28px] font-semibold tracking-tight md:text-[32px]">Hero photos</h1>
-                <HeroManager initial={initialHeroes} />
+                <h1 className="m-0 mb-6 text-[28px] font-semibold tracking-tight md:text-[32px]">Hero & sections</h1>
+                <HeroManager initial={initialHeroes} initialSettings={initialSettings} />
               </div>
             )}
           </main>
