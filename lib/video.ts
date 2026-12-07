@@ -125,6 +125,10 @@ export function formatVideoInput(row: {
 }
 
 export function youTubeThumb(id: string): string {
+  return `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+}
+
+export function youTubeThumbFallback(id: string): string {
   return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 }
 

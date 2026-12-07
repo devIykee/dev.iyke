@@ -100,7 +100,7 @@ Save on each card writes the settings and refreshes every public page, including
 
 ## Motion and Toolkit
 
-- Motion: title, description, a video URL, optional thumbnail and tags. Use the up and down arrows to set the public order on `/motion`; the first video is the large lead, and the rest follow in the same list. The same video field accepts:
+- Motion: title, description, a video URL, optional thumbnail and tags. Use the up and down arrows to set the public order on `/motion`; the first video is the large lead, and the rest follow in the same list. The thumbnail is what the grid cards show: YouTube uses the video still automatically, and an X post should have a poster uploaded (or it falls back to a generated cover with the title). Clicking a card opens the embed. The same video field accepts:
   - YouTube: `youtube.com/watch?v=…`, `youtu.be/…`, `youtube.com/embed/…`, `youtube.com/shorts/…`, or an 11-character video ID
   - Vimeo: `vimeo.com/<id>`, `vimeo.com/<id>/<hash>` (unlisted), or `player.vimeo.com/video/<id>?h=<hash>`
   - X / Twitter: `x.com/…/status/<id>` or `twitter.com/…/status/<id>` (the public page uses the official X embed)
