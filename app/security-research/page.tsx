@@ -5,6 +5,8 @@ import PersonaFooter from "@/app/components/PersonaFooter";
 import Reveal from "@/app/components/Reveal";
 import { DevProjectCard, EmptyRow } from "@/app/components/ContentCards";
 import CollabStrip from "@/app/components/CollabStrip";
+import HowIWorkWheel from "@/app/components/HowIWorkWheel";
+import { METHODOLOGY } from "@/lib/security-methodology";
 import {
   getSecurityProjects,
   getTagShowcase,
@@ -46,51 +48,6 @@ const NAV: NavSection[] = [
 // until the cache is cleared by hand. Revalidating puts a ceiling on that.
 // Admin writes still call revalidatePath for an immediate refresh.
 export const revalidate = 600;
-
-// How a hunt actually runs. Each step is a gate: fail it and the target gets
-// dropped rather than burning another day.
-const METHODOLOGY: { step: string; title: string; body: string }[] = [
-  {
-    step: "01",
-    title: "Ground truth",
-    body: "Check the RPC answers and the chain id matches before anything else. Dead and spoofed endpoints are common enough to be worth a gate.",
-  },
-  {
-    step: "02",
-    title: "Find the core",
-    body: "Trace tokens and positions back to whatever deployed them. When the explorer is thin, the frontend bundle usually has the addresses labelled by role.",
-  },
-  {
-    step: "03",
-    title: "Map the surface",
-    body: "Balance, code size, Sourcify match, selector dump. This decides whether I am reading source or working from bytecode.",
-  },
-  {
-    step: "04",
-    title: "Triage auth",
-    body: "Call the admin and keeper signatures from an address with no privileges. Missing access control shows up here or not at all.",
-  },
-  {
-    step: "05",
-    title: "Read the value paths",
-    body: "Graduation, migration, settlement, claim accounting, by hand. Most of what I have found came from diffing two contracts that do the same job differently.",
-  },
-  {
-    step: "06",
-    title: "Prove it",
-    body: "Smallest Foundry test that demonstrates the bound, on a fork or against the exact deployed logic. Nothing runs against live state.",
-  },
-  {
-    step: "07",
-    title: "Try to kill it",
-    body: "Look for the reason the bug does not work before writing it up. Severity reflects what I proved, not the worst case I can imagine.",
-  },
-  {
-    step: "08",
-    title: "Report",
-    body: "Plain description first, then the bound, the affected addresses, and the fix. Sent privately and held until it is patched.",
-  },
-];
 
 // Cards are grouped by severity, which lives in its own column so the titles
 // do not have to repeat it.
@@ -166,7 +123,7 @@ export default async function SecurityResearchPage() {
               Back to engineering portfolio
             </Link>
 
-            <div className="mt-8 grid items-center gap-16 lg:grid-cols-12 lg:gap-20">
+            <div className="mt-8 grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
               <div className="flex flex-col gap-5 lg:col-span-7">
                 <h1 className="m-0 text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl md:text-5xl">
                   <span className="mr-3 text-accent">//</span>
@@ -201,28 +158,8 @@ export default async function SecurityResearchPage() {
                 </div>
               </div>
 
-              <aside className="hidden lg:col-span-5 lg:block">
-                <h2 className="m-0 text-sm font-bold uppercase tracking-widest text-ink">
-                  <span className="mr-2 text-accent">//</span> How I work
-                </h2>
-                <p className="m-0 mt-3 text-sm text-muted">
-                  The steps I run on every hunt.
-                </p>
-                <ol className="m-0 mt-6 list-none p-0">
-                  {METHODOLOGY.map((m) => (
-                    <li
-                      key={m.step}
-                      className="flex items-baseline gap-5 border-t border-border py-3.5 first:border-t-0 first:pt-0 last:pb-0"
-                    >
-                      <span className="w-6 shrink-0 text-base font-bold tabular-nums text-accent">
-                        {m.step}
-                      </span>
-                      <span className="text-base leading-relaxed text-ink">
-                        {m.title}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
+              <aside className="lg:col-span-5">
+                <HowIWorkWheel />
               </aside>
             </div>
           </div>
