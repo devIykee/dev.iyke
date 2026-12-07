@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { Persona } from "@/lib/types";
 import { PERSONAS, PERSONA_ORDER } from "@/lib/personas";
 import type { NavSection } from "@/lib/personas";
@@ -44,6 +45,11 @@ export default function PersonaChrome({
   const lastY = useRef(0);
   const config = PERSONAS[persona];
   const navSections = sections ?? config.sections;
+  // Sub-pages (/projects, a writer post, ...) pass no sections: they have no
+  // in-page anchors worth a pill, and a page's own "Back" link does the job.
+  // A single-anchor pill would not do anything useful either.
+  const showPill = navSections.length >= 2;
+  const pathname = usePathname();
   const sectionIds = navSections.map((s) => s.href.replace(/^#/, ""));
 
   // Close dropdown on Escape or outside click.
@@ -184,6 +190,21 @@ export default function PersonaChrome({
                   );
                 })}
               </ul>
+              <div className="mx-3 my-2 h-px bg-current opacity-10" aria-hidden="true" />
+              <Link
+                role="menuitem"
+                href="/security-research"
+                onClick={() => setOpen(false)}
+                aria-current={pathname?.startsWith("/security-research") ? "page" : undefined}
+                className={`flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  pathname?.startsWith("/security-research")
+                    ? DROPDOWN.itemActive
+                    : DROPDOWN.itemIdle
+                }`}
+              >
+                <span className="material-symbols-outlined text-[20px]">shield</span>
+                <span className="text-label uppercase">Security Research</span>
+              </Link>
             </nav>
           </div>
         </div>
@@ -191,37 +212,40 @@ export default function PersonaChrome({
 
       {/* Section pill: bottom-center on mobile (clears the top-right hamburger),
           top-center on desktop. Hide slides toward its own edge (down on mobile,
-          up on desktop) so it never crosses the viewport. */}
-      <div
-        className={`fixed left-1/2 z-40 -translate-x-1/2 transition-[opacity,transform] duration-300 ease-out bottom-5 top-auto sm:bottom-auto sm:top-3 ${
-          hidden
-            ? "pointer-events-none translate-y-[150%] opacity-0 sm:-translate-y-[150%]"
-            : "opacity-100"
-        }`}
-      >
-        <nav
-          aria-label="Section navigation"
-          className={`nav-bounce flex w-fit max-w-[calc(100vw-2rem)] items-center gap-1 overflow-x-auto rounded-full px-2 py-1.5 font-chrome no-scrollbar transition-[box-shadow] duration-300 sm:max-w-[calc(100vw-16rem)] ${PILL.glass}`}
+          up on desktop) so it never crosses the viewport. Only on pages with
+          real in-page sections. */}
+      {showPill && (
+        <div
+          className={`fixed left-1/2 z-40 -translate-x-1/2 transition-[opacity,transform] duration-300 ease-out bottom-5 top-auto sm:bottom-auto sm:top-3 ${
+            hidden
+              ? "pointer-events-none translate-y-[150%] opacity-0 sm:-translate-y-[150%]"
+              : "opacity-100"
+          }`}
         >
-          {navSections.map((s, i) => (
-            <a
-              key={s.href}
-              href={s.href}
-              onClick={() => onNavClick(i)}
-              aria-current={i === active ? "true" : undefined}
-              className={`${
-                s.desktopOnly ? "hidden sm:flex" : "flex"
-              } shrink-0 items-center rounded-full px-3.5 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-4 ${
-                i === active ? PILL.itemActive : PILL.itemIdle
-              }`}
-            >
-              <span className="text-[11px] uppercase tracking-wider sm:text-[10px]">
-                {s.label}
-              </span>
-            </a>
-          ))}
-        </nav>
-      </div>
+          <nav
+            aria-label="Section navigation"
+            className={`nav-bounce flex w-fit max-w-[calc(100vw-2rem)] items-center gap-1 overflow-x-auto rounded-full px-2 py-1.5 font-chrome no-scrollbar transition-[box-shadow] duration-300 sm:max-w-[calc(100vw-16rem)] ${PILL.glass}`}
+          >
+            {navSections.map((s, i) => (
+              <a
+                key={s.href}
+                href={s.href}
+                onClick={() => onNavClick(i)}
+                aria-current={i === active ? "true" : undefined}
+                className={`${
+                  s.desktopOnly ? "hidden sm:flex" : "flex"
+                } shrink-0 items-center rounded-full px-3.5 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-4 ${
+                  i === active ? PILL.itemActive : PILL.itemIdle
+                }`}
+              >
+                <span className="text-[11px] uppercase tracking-wider sm:text-[10px]">
+                  {s.label}
+                </span>
+              </a>
+            ))}
+          </nav>
+        </div>
+      )}
     </>
   );
 }

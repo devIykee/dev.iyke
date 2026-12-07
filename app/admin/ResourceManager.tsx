@@ -40,6 +40,16 @@ export interface FieldConfig {
   slug?: { from: string; prefix: string };
   /** Tags field: shows existing tags (plus these) as click-to-add chips. */
   tagSuggestions?: string[];
+  /** Render in the editor's right-hand settings panel instead of the canvas. */
+  side?: boolean;
+  /** Visible rows for textarea fields. */
+  rows?: number;
+  /** "title" renders a large borderless headline input (writer layout). */
+  variant?: "title";
+  /** Optional small heading printed above this field on the canvas. */
+  group?: string;
+  /** Visually set apart (e.g. the personal take). */
+  emphasis?: boolean;
 }
 
 export interface Badge {
@@ -56,8 +66,12 @@ export interface ResourceConfig {
   key: string;
   endpoint: string;
   singular: string;
+  /** Plural heading for the list ("Stories", "Projects"). */
+  plural?: string;
   primaryField: string; // shown as row title
   secondaryField?: string; // shown as row subtitle
+  /** Shown as the row's date column (falls back to created_at). */
+  dateField?: string;
   fields: FieldConfig[];
   /** Enables up/down reorder (PATCH { order: string[] }). */
   reorderable?: boolean;
@@ -67,9 +81,9 @@ export interface ResourceConfig {
   logoField?: string;
   /** Extra text columns the list search looks at (title/secondary/tags always are). */
   searchFields?: string[];
-  /** Small status chips shown under each row's title. */
+  /** Small status chips shown on each row. */
   badges?: (row: Record<string, unknown>) => Badge[];
-  /** Filter chips above the list (an "All" chip is added automatically). */
+  /** Filter tabs above the list (an "All" tab is added automatically). */
   filters?: FilterConfig[];
   /**
    * Adds an admin-only "Preview" button that renders the row's Markdown body in
@@ -78,17 +92,30 @@ export interface ResourceConfig {
   preview?: { bodyField: string; dateField?: string; excerptField?: string };
   /** Adds a one-click Publish / Move to drafts button using a select field. */
   statusToggle?: { field: string; draft: string; published: string };
+  /** "writer" = distraction-free story editor; default = canvas + settings panel. */
+  layout?: "writer" | "form";
+}
+
+/**
+ * Restricts a manager to one section of a table (e.g. projects with
+ * category "security"). New entries get `defaultValue` in `field`.
+ */
+export interface Scope {
+  field: string;
+  values: string[];
+  defaultValue: string;
+  /** Section value for rows that predate the column. */
+  infer?: (row: Record<string, unknown>) => string;
 }
 
 type Row = Record<string, unknown> & { id: string };
 
-function emptyForm(fields: FieldConfig[]): Record<string, string> {
-  return Object.fromEntries(
-    fields.map((f) => [
-      f.name,
-      f.type === "select" ? f.options?.[0]?.value ?? "" : "",
-    ])
+function emptyForm(fields: FieldConfig[], scope?: Scope): Record<string, string> {
+  const out: Record<string, string> = Object.fromEntries(
+    fields.map((f) => [f.name, f.type === "select" ? f.options?.[0]?.value ?? "" : ""])
   );
+  if (scope && scope.field in out) out[scope.field] = scope.defaultValue;
+  return out;
 }
 
 function rowToForm(fields: FieldConfig[], row: Row): Record<string, string> {
@@ -107,38 +134,97 @@ function splitTags(v: string): string[] {
     .filter(Boolean);
 }
 
-const BADGE_TONE: Record<NonNullable<Badge["tone"]>, string> = {
-  neutral: "border-neutral-700 text-neutral-400",
-  warn: "border-yellow-700 text-yellow-300",
-  good: "border-emerald-800 text-emerald-300",
+function formatDate(v: unknown): string {
+  if (typeof v !== "string" || !v) return "";
+  const d = new Date(v.length === 10 ? `${v}T00:00:00` : v);
+  if (Number.isNaN(d.getTime())) return v;
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export const PILL_TONE: Record<NonNullable<Badge["tone"]>, string> = {
+  neutral: "border-border text-muted",
+  warn: "border-amber-500/30 bg-amber-500/10 text-amber-600 [[data-theme=dark]_&]:text-amber-400",
+  good: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 [[data-theme=dark]_&]:text-emerald-400",
+};
+
+export function Pill({ b }: { b: Badge }) {
+  return (
+    <span
+      className={`inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4 ${
+        PILL_TONE[b.tone ?? "neutral"]
+      }`}
+    >
+      {b.label}
+    </span>
+  );
+}
+
+const inputClass =
+  "w-full rounded-lg border border-border bg-base px-3 py-2 text-[14px] text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-ink/40 focus:ring-2 focus:ring-ink/10";
+
+const btn = {
+  primary:
+    "inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-[rgb(var(--c-base))] transition-opacity hover:opacity-85 disabled:opacity-40",
+  secondary:
+    "inline-flex items-center justify-center gap-1.5 rounded-full border border-border px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-surface disabled:opacity-40",
+  ghost:
+    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-muted transition-colors hover:bg-surface hover:text-ink disabled:opacity-40",
+  danger:
+    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-red-600 transition-colors hover:bg-red-500/10 disabled:opacity-40 [[data-theme=dark]_&]:text-red-400",
 };
 
 /**
- * Generic add/edit/delete/reorder manager. Renders existing rows (with optional
- * icon/logo preview, badges, search/filter and up/down controls) and a single
- * form that toggles between "create" and "edit <id>". All requests hit the
- * resource's admin endpoint, which enforces the session server-side.
+ * List + editor for one admin resource, laid out like a writing dashboard:
+ * a calm list of rows (title, status, date, quick actions) and, on New / Edit,
+ * a full-width editor with a settings panel. All requests hit the resource's
+ * admin endpoint, which re-checks the session server-side.
  */
 export default function ResourceManager({
   config,
   initialItems,
+  scope,
+  title,
+  description,
+  onItemsChange,
 }: {
   config: ResourceConfig;
   // Concrete row interfaces have an id but no index signature; cast internally.
   initialItems: { id: string }[];
+  scope?: Scope;
+  title?: string;
+  description?: string;
+  onItemsChange?: (items: Row[]) => void;
 }) {
   const router = useRouter();
-  const [items, setItems] = useState<Row[]>(initialItems as Row[]);
+  const [allItems, setAllItems] = useState<Row[]>(initialItems as Row[]);
+  const [view, setView] = useState<"list" | "edit">("list");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<Record<string, string>>(emptyForm(config.fields));
-  const [baseline, setBaseline] = useState<Record<string, string>>(emptyForm(config.fields));
+  const [form, setForm] = useState<Record<string, string>>(emptyForm(config.fields, scope));
+  const [baseline, setBaseline] = useState<Record<string, string>>(
+    emptyForm(config.fields, scope)
+  );
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [filterIdx, setFilterIdx] = useState(-1); // -1 = All
   const [previewRow, setPreviewRow] = useState<Row | null>(null);
-  const formRef = useRef<HTMLElement | null>(null);
+  const topRef = useRef<HTMLDivElement | null>(null);
+
+  const inScope = (r: Row) => {
+    if (!scope) return true;
+    const raw = String(r[scope.field] ?? "").trim();
+    const v = raw || scope.infer?.(r) || scope.defaultValue;
+    return scope.values.includes(v);
+  };
+  const items = useMemo(() => allItems.filter(inScope), [allItems, scope]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    onItemsChange?.(items);
+  }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const plural = config.plural ?? `${config.singular}s`;
+  const writer = config.layout === "writer";
 
   const dirty = useMemo(
     () => config.fields.some((f) => (form[f.name] ?? "") !== (baseline[f.name] ?? "")),
@@ -175,61 +261,68 @@ export default function ResourceManager({
     const res = await fetch(config.endpoint, { cache: "no-store" });
     if (res.ok) {
       const { data } = await res.json();
-      setItems((data as Row[]) ?? []);
+      setAllItems((data as Row[]) ?? []);
     }
     router.refresh(); // revalidate public pages view
   }
 
   function confirmDiscard(): boolean {
-    return !dirty || confirm("You have unsaved changes in the form. Discard them?");
+    return !dirty || confirm("You have unsaved changes. Discard them?");
   }
 
-  function resetForm() {
-    const empty = emptyForm(config.fields);
+  function scrollTop() {
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function startCreate() {
+    if (view === "edit" && !confirmDiscard()) return;
+    const empty = emptyForm(config.fields, scope);
     setEditingId(null);
     setForm(empty);
     setBaseline(empty);
     setError(null);
-  }
-
-  function startCreate() {
-    if (!confirmDiscard()) return;
-    resetForm();
+    setView("edit");
+    scrollTop();
   }
 
   function startEdit(row: Row) {
-    if (editingId !== row.id && !confirmDiscard()) return;
+    if (view === "edit" && editingId !== row.id && !confirmDiscard()) return;
     const next = rowToForm(config.fields, row);
     setEditingId(row.id);
     setError(null);
     setForm(next);
     setBaseline(next);
-    // On narrow screens the form sits below the list; bring it into view.
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setView("edit");
+    scrollTop();
   }
 
-  function visibleFields() {
-    return config.fields.filter((f) => !f.visibleWhen || f.visibleWhen(form));
+  function backToList() {
+    if (!confirmDiscard()) return;
+    setForm(baseline);
+    setError(null);
+    setView("list");
+  }
+
+  function visibleFields(f: Record<string, string> = form) {
+    return config.fields.filter((x) => !x.visibleWhen || x.visibleWhen(f));
   }
 
   /** Returns the duplicate-slug row, if any, for a slug field. */
-  function slugConflict(f: FieldConfig): Row | undefined {
+  function slugConflict(f: FieldConfig, values: Record<string, string> = form): Row | undefined {
     if (!f.slug) return undefined;
-    const effective = slugify(form[f.name] || form[f.slug.from] || "") || "post";
-    return items.find(
-      (r) => r.id !== editingId && String(r[f.name] ?? "") === effective
-    );
+    const effective = slugify(values[f.name] || values[f.slug.from] || "") || "post";
+    return allItems.find((r) => r.id !== editingId && String(r[f.name] ?? "") === effective);
   }
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function save(overrides: Record<string, string> = {}) {
     setError(null);
     setNotice(null);
+    const values = { ...form, ...overrides };
     for (const f of config.fields) {
-      const conflict = slugConflict(f);
+      const conflict = slugConflict(f, values);
       if (conflict) {
         setError(
-          `The slug "${slugify(form[f.name] || form[f.slug!.from] || "") || "post"}" is already used by "${String(
+          `The slug "${slugify(values[f.name] || values[f.slug!.from] || "") || "post"}" is already used by "${String(
             conflict[config.primaryField] ?? "another entry"
           )}". Change the slug and save again. Your text is kept.`
         );
@@ -239,7 +332,7 @@ export default function ResourceManager({
     setBusy(true);
     try {
       const payload: Record<string, string> = {};
-      for (const f of visibleFields()) payload[f.name] = form[f.name] ?? "";
+      for (const f of visibleFields(values)) payload[f.name] = values[f.name] ?? "";
       const method = editingId ? "PUT" : "POST";
       if (editingId) payload.id = editingId;
       const res = await fetch(config.endpoint, {
@@ -247,18 +340,24 @@ export default function ResourceManager({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
         // Form values are kept so nothing has to be retyped.
+        setForm(values);
         setError(data.error ?? "Save failed.");
         return;
       }
-      const label = String(form[config.primaryField] ?? "").trim();
-      resetForm();
-      setNotice(`${editingId ? "Updated" : "Created"}${label ? ` "${label}"` : ""}.`);
+      const saved = data.data as Row | undefined;
+      const next = saved ? rowToForm(config.fields, saved) : values;
+      setForm(next);
+      setBaseline(next);
+      if (saved?.id) setEditingId(saved.id);
+      const label = String(values[config.primaryField] ?? "").trim();
+      setNotice(`${editingId ? "Saved" : "Created"}${label ? ` "${label}"` : ""}.`);
       await refresh();
     } catch {
-      setError("Network error. Your text is still in the form.");
+      setForm(values);
+      setError("Network error. Your text is still in the editor.");
     } finally {
       setBusy(false);
     }
@@ -283,7 +382,13 @@ export default function ResourceManager({
         setError(data.error ?? "Delete failed.");
         return;
       }
-      if (editingId === row.id) resetForm();
+      if (editingId === row.id) {
+        const empty = emptyForm(config.fields, scope);
+        setEditingId(null);
+        setForm(empty);
+        setBaseline(empty);
+        setView("list");
+      }
       setNotice(`Deleted${name ? ` "${name}"` : ""}.`);
       await refresh();
     } finally {
@@ -291,8 +396,8 @@ export default function ResourceManager({
     }
   }
 
-  // Publish / move back to drafts without opening the form. Sends the whole row
-  // (the PUT endpoints overwrite every field) with only the status changed.
+  // Publish / move back to drafts without opening the editor. Sends the whole
+  // row (the PUT endpoints overwrite every field) with only the status changed.
   async function toggleStatus(row: Row) {
     const t = config.statusToggle;
     if (!t) return;
@@ -325,14 +430,18 @@ export default function ResourceManager({
   const filtering = query.trim() !== "" || filterIdx !== -1;
 
   // Reorder by swapping with the neighbour, then persist the full id order.
-  // Disabled while searching/filtering so positions always match the full list.
+  // Disabled while searching/filtering so positions always match the list.
   async function move(id: string, dir: -1 | 1) {
     const index = items.findIndex((r) => r.id === id);
     const target = index + dir;
     if (index < 0 || target < 0 || target >= items.length) return;
-    const reordered = [...items];
-    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
-    setItems(reordered); // optimistic
+    const a = items[index].id;
+    const b = items[target].id;
+    const reordered = [...allItems];
+    const ia = reordered.findIndex((r) => r.id === a);
+    const ib = reordered.findIndex((r) => r.id === b);
+    [reordered[ia], reordered[ib]] = [reordered[ib], reordered[ia]];
+    setAllItems(reordered); // optimistic
     setBusy(true);
     setError(null);
     try {
@@ -375,359 +484,350 @@ export default function ResourceManager({
 
   const existingTags = useMemo(() => {
     const set = new Set<string>();
-    for (const r of items) {
+    for (const r of allItems) {
       const t = r.tags;
       if (Array.isArray(t)) t.forEach((x) => set.add(String(x)));
     }
     return set;
-  }, [items]);
+  }, [allItems]);
 
-  const inputClass =
-    "w-full rounded-lg border border-neutral-700 bg-black px-3 py-2 text-sm text-neutral-100 outline-none focus:border-neutral-400";
+  const status = config.statusToggle;
+  const formIsDraft = status ? form[status.field] === status.draft : false;
 
-  const showSearch = items.length > 5 || (config.filters?.length ?? 0) > 0;
+  // ---------------------------------------------------------------- editor
+  if (view === "edit") {
+    const fields = visibleFields();
+    const main = fields.filter((f) => !f.side);
+    const side = fields.filter((f) => f.side);
+    const words = (() => {
+      const md = config.preview ? form[config.preview.bodyField] ?? "" : "";
+      return md.trim() ? md.trim().split(/\s+/).length : 0;
+    })();
 
-  return (
-    <div className="grid gap-8 md:grid-cols-2">
-      {/* Existing items */}
-      <section>
-        <h2 className="m-0 mb-4 text-xs uppercase tracking-widest text-neutral-500">
-          {filtering
-            ? `${visibleItems.length} of ${items.length}`
-            : items.length}{" "}
-          {config.singular.toLowerCase()}
-          {items.length === 1 ? "" : "s"}
-        </h2>
-
-        {showSearch && (
-          <div className="mb-3 flex flex-col gap-2">
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Search ${config.singular.toLowerCase()}s…`}
-              aria-label={`Search ${config.singular.toLowerCase()}s`}
-              className={inputClass}
-            />
-            {config.filters && config.filters.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {[{ label: "All" }, ...config.filters].map((f, i) => {
-                  const idx = i - 1;
-                  const count =
-                    idx === -1
-                      ? items.length
-                      : items.filter((r) => config.filters![idx].test(r)).length;
-                  return (
-                    <button
-                      key={f.label}
-                      type="button"
-                      onClick={() => setFilterIdx(idx)}
-                      className={`rounded-full border px-3 py-1 text-xs uppercase tracking-wider transition-colors ${
-                        filterIdx === idx
-                          ? "border-neutral-100 text-white"
-                          : "border-neutral-700 text-neutral-500 hover:text-neutral-300"
-                      }`}
-                    >
-                      {f.label} ({count})
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {visibleItems.map((row) => {
-            const index = items.findIndex((r) => r.id === row.id);
-            const badges = config.badges?.(row) ?? [];
-            const isDraft =
-              config.statusToggle &&
-              String(row[config.statusToggle.field]) === config.statusToggle.draft;
-            return (
-              <li
-                key={row.id}
-                className={`flex items-center justify-between gap-3 rounded-lg border p-3 ${
-                  editingId === row.id ? "border-neutral-400" : "border-neutral-800"
-                }`}
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  {config.reorderable && (
-                    <div className="flex flex-col">
-                      <button
-                        aria-label="Move up"
-                        title={filtering ? "Clear search/filter to reorder" : undefined}
-                        onClick={() => move(row.id, -1)}
-                        disabled={busy || filtering || index === 0}
-                        className="leading-none text-neutral-500 hover:text-white disabled:opacity-20"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">
-                          keyboard_arrow_up
-                        </span>
-                      </button>
-                      <button
-                        aria-label="Move down"
-                        title={filtering ? "Clear search/filter to reorder" : undefined}
-                        onClick={() => move(row.id, 1)}
-                        disabled={busy || filtering || index === items.length - 1}
-                        className="leading-none text-neutral-500 hover:text-white disabled:opacity-20"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">
-                          keyboard_arrow_down
-                        </span>
-                      </button>
-                    </div>
-                  )}
-
-                  {config.iconField && (
-                    <BrandIcon
-                      brand={String(row[config.iconField] ?? "")}
-                      className="shrink-0 text-neutral-300"
-                      size={20}
-                    />
-                  )}
-                  {config.logoField &&
-                    (row[config.logoField] ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={String(row[config.logoField])}
-                        alt=""
-                        className="h-6 w-6 shrink-0 rounded-sm border border-neutral-700 object-contain"
-                      />
-                    ) : (
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-neutral-700 text-[10px] text-neutral-500">
-                        {String(row[config.primaryField] ?? "?").charAt(0)}
-                      </span>
-                    ))}
-
-                  <div className="min-w-0">
-                    <p className="m-0 truncate text-sm font-bold text-neutral-100">
-                      {String(row[config.primaryField] ?? "(untitled)")}
-                    </p>
-                    {badges.length > 0 && (
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {badges.map((b) => (
-                          <span
-                            key={b.label}
-                            className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${
-                              BADGE_TONE[b.tone ?? "neutral"]
-                            }`}
-                          >
-                            {b.label}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {config.secondaryField && (
-                      <p className="m-0 mt-0.5 truncate text-xs text-neutral-500">
-                        {String(row[config.secondaryField] ?? "")}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div className="flex shrink-0 flex-wrap justify-end gap-x-3 gap-y-1">
-                  {config.preview && (
-                    <button
-                      onClick={() => setPreviewRow(row)}
-                      className="text-xs uppercase text-neutral-400 hover:text-white"
-                    >
-                      Preview
-                    </button>
-                  )}
-                  {config.statusToggle && (
-                    <button
-                      onClick={() => toggleStatus(row)}
-                      disabled={busy}
-                      className="text-xs uppercase text-neutral-400 hover:text-white disabled:opacity-40"
-                    >
-                      {isDraft ? "Publish" : "Unpublish"}
-                    </button>
-                  )}
-                  <button
-                    onClick={() => startEdit(row)}
-                    className="text-xs uppercase text-neutral-400 hover:text-white"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => remove(row)}
-                    disabled={busy}
-                    className="text-xs uppercase text-red-400 hover:text-red-300 disabled:opacity-40"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-          {items.length === 0 && (
-            <li className="rounded-lg border border-dashed border-neutral-800 p-4 text-xs text-neutral-600">
-              Nothing yet. Add your first {config.singular.toLowerCase()} →
-            </li>
-          )}
-          {items.length > 0 && visibleItems.length === 0 && (
-            <li className="rounded-lg border border-dashed border-neutral-800 p-4 text-xs text-neutral-600">
-              No {config.singular.toLowerCase()}s match.{" "}
+    return (
+      <div ref={topRef} className="scroll-mt-20">
+        {/* Editor bar */}
+        <div className="relative z-20 -mx-5 mb-8 md:sticky md:top-0 flex flex-wrap items-center gap-2 border-b border-border bg-base/90 px-5 py-3 backdrop-blur md:-mx-10 md:px-10">
+          <button type="button" onClick={backToList} className={btn.ghost}>
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              arrow_back
+            </span>
+            {plural}
+          </button>
+          <span className="hidden h-4 w-px bg-border sm:block" aria-hidden="true" />
+          <span className="text-[13px] text-muted">
+            {editingId ? `Editing ${config.singular.toLowerCase()}` : `New ${config.singular.toLowerCase()}`}
+          </span>
+          {status && <Pill b={formIsDraft ? { label: "Draft", tone: "warn" } : { label: "Published", tone: "good" }} />}
+          <span
+            className={`text-[12px] ${dirty ? "text-amber-600 [[data-theme=dark]_&]:text-amber-400" : "text-muted"}`}
+            aria-live="polite"
+          >
+            {dirty ? "Unsaved changes" : editingId ? "All changes saved" : ""}
+          </span>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {words > 0 && <span className="hidden text-[12px] text-muted md:inline">{words} words</span>}
+            {config.preview && (
               <button
                 type="button"
-                className="underline"
-                onClick={() => {
-                  setQuery("");
-                  setFilterIdx(-1);
-                }}
+                className={btn.secondary}
+                onClick={() => setPreviewRow({ ...(form as Record<string, unknown>), id: editingId ?? "new" })}
               >
-                Clear search
+                Preview
               </button>
-            </li>
-          )}
-        </ul>
-      </section>
-
-      {/* Form */}
-      <section ref={formRef} className="scroll-mt-4">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="m-0 text-xs uppercase tracking-widest text-neutral-500">
-            {editingId ? `Edit ${config.singular}` : `New ${config.singular}`}
-            {dirty && <span className="ml-2 text-yellow-400">· unsaved</span>}
-          </h2>
-          {editingId && (
-            <button
-              type="button"
-              onClick={startCreate}
-              className="text-xs uppercase text-neutral-400 hover:text-white"
-            >
-              + New instead
-            </button>
-          )}
+            )}
+            {status && formIsDraft ? (
+              <>
+                <button type="button" disabled={busy} onClick={() => save()} className={btn.secondary}>
+                  {busy ? "Saving…" : "Save draft"}
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => save({ [status.field]: status.published })}
+                  className={btn.primary}
+                >
+                  Publish
+                </button>
+              </>
+            ) : (
+              <button type="button" disabled={busy} onClick={() => save()} className={btn.primary}>
+                {busy ? "Saving…" : editingId ? (status ? "Update" : "Save") : "Create"}
+              </button>
+            )}
+          </div>
         </div>
 
-        {notice && (
+        {(notice || error) && (
           <p
-            role="status"
-            className="m-0 mb-4 rounded-lg border border-emerald-800 bg-emerald-950/30 px-3 py-2 text-xs text-emerald-300"
+            role={error ? "alert" : "status"}
+            className={`m-0 mb-6 rounded-lg border px-3 py-2 text-[13px] ${
+              error
+                ? "border-red-500/30 bg-red-500/10 text-red-700 [[data-theme=dark]_&]:text-red-300"
+                : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 [[data-theme=dark]_&]:text-emerald-300"
+            }`}
           >
-            {notice}
+            {error ?? notice}
           </p>
         )}
 
-        <form onSubmit={submit} className="flex flex-col gap-4">
-          {visibleFields().map((f) => {
-            const conflict = slugConflict(f);
-            const set = (v: string) => setForm((cur) => ({ ...cur, [f.name]: v }));
-            return (
-              <label key={f.name} className="flex flex-col gap-1">
-                <span className="text-xs uppercase tracking-wider text-neutral-400">
-                  {f.label}
-                  {f.required && <span className="text-red-400"> *</span>}
-                </span>
-                {f.type === "textarea" ? (
-                  <textarea
-                    rows={3}
-                    value={form[f.name] ?? ""}
-                    placeholder={f.placeholder}
-                    onChange={(e) => set(e.target.value)}
-                    className={inputClass}
-                  />
-                ) : f.type === "markdown" ? (
-                  <MarkdownField
-                    value={form[f.name] ?? ""}
-                    onChange={set}
-                    inputClass={inputClass}
-                  />
-                ) : f.type === "select" ? (
-                  <div className="flex items-center gap-3">
-                    {/* Live preview for icon selects */}
-                    {config.iconField === f.name && (
-                      <BrandIcon
-                        brand={form[f.name] || ""}
-                        className="shrink-0 text-neutral-200"
-                        size={22}
-                      />
-                    )}
-                    <select
-                      value={form[f.name] ?? ""}
-                      onChange={(e) => set(e.target.value)}
-                      className={inputClass}
-                    >
-                      {f.options?.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : f.type === "image" ? (
-                  <ImageField
-                    value={form[f.name] ?? ""}
-                    onChange={set}
-                    inputClass={inputClass}
-                  />
-                ) : (
-                  <input
-                    type={f.type === "date" ? "date" : f.type === "url" ? "url" : "text"}
-                    value={form[f.name] ?? ""}
-                    placeholder={f.placeholder}
-                    onChange={(e) => set(e.target.value)}
-                    className={inputClass}
-                  />
-                )}
-
-                {f.slug && (
-                  <span
-                    className={`text-xs ${conflict ? "text-red-400" : "text-neutral-500"}`}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
+          className={`grid gap-10 ${side.length ? "lg:grid-cols-[minmax(0,1fr)_300px]" : ""}`}
+        >
+          <div className={`flex min-w-0 flex-col gap-7 ${writer ? "mx-auto w-full max-w-[720px]" : "max-w-[760px]"}`}>
+            {main.map((f) => (
+              <FieldView
+                key={f.name}
+                f={f}
+                form={form}
+                setForm={setForm}
+                config={config}
+                conflict={slugConflict(f)}
+                existingTags={existingTags}
+              />
+            ))}
+          </div>
+          {side.length > 0 && (
+            <aside className="flex flex-col gap-6 rounded-2xl border border-border bg-surface/50 p-5 lg:sticky lg:top-20 lg:self-start">
+              <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+                {writer ? "Story settings" : "Settings"}
+              </p>
+              {side.map((f) => (
+                <FieldView
+                  key={f.name}
+                  f={f}
+                  form={form}
+                  setForm={setForm}
+                  config={config}
+                  conflict={slugConflict(f)}
+                  existingTags={existingTags}
+                  compact
+                />
+              ))}
+              {editingId && (
+                <div className="border-t border-border pt-4">
+                  <button
+                    type="button"
+                    className={btn.danger}
+                    disabled={busy}
+                    onClick={() => {
+                      const row = allItems.find((r) => r.id === editingId);
+                      if (row) remove(row);
+                    }}
                   >
-                    {conflict
-                      ? `Already used by "${String(conflict[config.primaryField] ?? "another entry")}". Pick a different slug.`
-                      : `URL: ${f.slug.prefix}${
-                          slugify(form[f.name] || form[f.slug.from] || "") || "post"
-                        }`}
-                  </span>
-                )}
+                    Delete {config.singular.toLowerCase()}
+                  </button>
+                </div>
+              )}
+            </aside>
+          )}
+          {/* Enter in a text field submits; the bar holds the visible buttons. */}
+          <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
+        </form>
 
-                {f.name === "tags" && (
-                  <TagChips
-                    value={form[f.name] ?? ""}
-                    onChange={set}
-                    suggestions={[
-                      ...new Set([...(f.tagSuggestions ?? []), ...existingTags]),
-                    ]}
-                  />
-                )}
+        {previewRow && config.preview && (
+          <PreviewModal
+            row={previewRow}
+            config={config}
+            badges={config.badges?.(previewRow) ?? []}
+            onClose={() => setPreviewRow(null)}
+          />
+        )}
+      </div>
+    );
+  }
 
-                {f.help && <span className="text-xs text-neutral-500">{f.help}</span>}
-              </label>
+  // ------------------------------------------------------------------ list
+  return (
+    <div ref={topRef} className="scroll-mt-20">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="m-0 text-[28px] font-semibold leading-tight tracking-tight text-ink md:text-[32px]">
+            {title ?? plural}
+          </h1>
+          {description && <p className="m-0 mt-1.5 max-w-xl text-[14px] text-muted">{description}</p>}
+        </div>
+        <button type="button" onClick={startCreate} className={btn.primary}>
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            add
+          </span>
+          New {config.singular.toLowerCase()}
+        </button>
+      </header>
+
+      <div className="mb-2 flex flex-col gap-3 border-b border-border md:flex-row md:items-end md:justify-between">
+        <div className="-mb-px flex gap-5 overflow-x-auto no-scrollbar" role="tablist">
+          {[{ label: "All" }, ...(config.filters ?? [])].map((f, i) => {
+            const idx = i - 1;
+            const count =
+              idx === -1 ? items.length : items.filter((r) => config.filters![idx].test(r)).length;
+            const on = filterIdx === idx;
+            return (
+              <button
+                key={f.label}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => setFilterIdx(idx)}
+                className={`whitespace-nowrap border-b-2 pb-2.5 text-[14px] transition-colors ${
+                  on ? "border-ink font-medium text-ink" : "border-transparent text-muted hover:text-ink"
+                }`}
+              >
+                {f.label} <span className="text-muted">{count}</span>
+              </button>
             );
           })}
+        </div>
+        <label className="relative mb-2.5 block md:w-64">
+          <span className="material-symbols-outlined pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-muted" aria-hidden="true">
+            search
+          </span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={`Search ${plural.toLowerCase()}`}
+            aria-label={`Search ${plural.toLowerCase()}`}
+            className={`${inputClass} rounded-full py-1.5 pl-9`}
+          />
+        </label>
+      </div>
 
-          {error && (
-            <p role="alert" className="m-0 text-xs text-red-400">
-              {error}
-            </p>
-          )}
+      {(notice || error) && (
+        <p
+          role={error ? "alert" : "status"}
+          className={`m-0 my-3 rounded-lg border px-3 py-2 text-[13px] ${
+            error
+              ? "border-red-500/30 bg-red-500/10 text-red-700 [[data-theme=dark]_&]:text-red-300"
+              : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 [[data-theme=dark]_&]:text-emerald-300"
+          }`}
+        >
+          {error ?? notice}
+        </p>
+      )}
 
-          <div className="flex gap-3">
-            <button
-              type="submit"
-              disabled={busy}
-              className="rounded-lg border border-neutral-100 bg-neutral-100 px-4 py-2 text-sm font-bold uppercase tracking-wider text-black transition-opacity hover:opacity-90 disabled:opacity-40"
+      <ul className="m-0 list-none p-0">
+        {visibleItems.map((row) => {
+          const index = items.findIndex((r) => r.id === row.id);
+          const badges = config.badges?.(row) ?? [];
+          const isDraft = status && String(row[status.field]) === status.draft;
+          const date = formatDate(row[config.dateField ?? "created_at"]);
+          const secondary = config.secondaryField ? String(row[config.secondaryField] ?? "") : "";
+          return (
+            <li
+              key={row.id}
+              className="group flex items-start gap-4 border-b border-border-soft py-4 md:items-center"
             >
-              {busy ? "Saving…" : editingId ? "Update" : "Create"}
-            </button>
-            {dirty && (
+              {config.reorderable && (
+                <div className="flex shrink-0 flex-col opacity-60 transition-opacity group-hover:opacity-100">
+                  <button
+                    aria-label="Move up"
+                    title={filtering ? "Clear search and filters to reorder" : "Move up"}
+                    onClick={() => move(row.id, -1)}
+                    disabled={busy || filtering || index === 0}
+                    className="leading-none text-muted hover:text-ink disabled:opacity-20"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">keyboard_arrow_up</span>
+                  </button>
+                  <button
+                    aria-label="Move down"
+                    title={filtering ? "Clear search and filters to reorder" : "Move down"}
+                    onClick={() => move(row.id, 1)}
+                    disabled={busy || filtering || index === items.length - 1}
+                    className="leading-none text-muted hover:text-ink disabled:opacity-20"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+                  </button>
+                </div>
+              )}
+
+              {config.iconField && (
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border">
+                  <BrandIcon brand={String(row[config.iconField] ?? "")} className="text-ink" size={20} />
+                </span>
+              )}
+              {config.logoField &&
+                (row[config.logoField] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={String(row[config.logoField])}
+                    alt=""
+                    className="h-10 w-10 shrink-0 rounded-lg border border-border bg-white object-contain p-1.5"
+                  />
+                ) : (
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border text-[13px] font-semibold text-muted">
+                    {String(row[config.primaryField] ?? "?").charAt(0)}
+                  </span>
+                ))}
+
               <button
                 type="button"
-                disabled={busy}
-                onClick={() => {
-                  if (confirm("Discard your changes to this form?")) resetForm();
-                }}
-                className="rounded-lg border border-neutral-700 px-4 py-2 text-sm uppercase tracking-wider text-neutral-300 hover:border-neutral-400 hover:text-white"
+                onClick={() => startEdit(row)}
+                className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/20"
               >
-                {editingId ? "Cancel" : "Clear"}
+                <span className="block truncate text-[16px] font-semibold leading-snug text-ink group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
+                  {String(row[config.primaryField] ?? "(untitled)")}
+                </span>
+                {secondary && (
+                  <span className="mt-0.5 block truncate text-[14px] text-muted">{secondary}</span>
+                )}
+                <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                  {badges.map((b) => (
+                    <Pill key={b.label} b={b} />
+                  ))}
+                  {date && <span className="text-[12px] text-muted">{date}</span>}
+                </span>
               </button>
-            )}
-          </div>
-        </form>
-      </section>
+
+              <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center md:opacity-0 md:transition-opacity md:group-focus-within:opacity-100 md:group-hover:opacity-100">
+                {config.preview && (
+                  <button onClick={() => setPreviewRow(row)} className={btn.ghost}>
+                    Preview
+                  </button>
+                )}
+                {status && (
+                  <button onClick={() => toggleStatus(row)} disabled={busy} className={btn.ghost}>
+                    {isDraft ? "Publish" : "Unpublish"}
+                  </button>
+                )}
+                <button onClick={() => startEdit(row)} className={btn.ghost}>
+                  Edit
+                </button>
+                <button onClick={() => remove(row)} disabled={busy} className={btn.danger}>
+                  Delete
+                </button>
+              </div>
+            </li>
+          );
+        })}
+        {items.length === 0 && (
+          <li className="py-14 text-center text-[14px] text-muted">
+            Nothing here yet.{" "}
+            <button type="button" className="font-medium text-ink underline underline-offset-4" onClick={startCreate}>
+              Add the first {config.singular.toLowerCase()}
+            </button>
+          </li>
+        )}
+        {items.length > 0 && visibleItems.length === 0 && (
+          <li className="py-14 text-center text-[14px] text-muted">
+            No {plural.toLowerCase()} match.{" "}
+            <button
+              type="button"
+              className="font-medium text-ink underline underline-offset-4"
+              onClick={() => {
+                setQuery("");
+                setFilterIdx(-1);
+              }}
+            >
+              Clear search
+            </button>
+          </li>
+        )}
+      </ul>
 
       {previewRow && config.preview && (
         <PreviewModal
@@ -741,63 +841,189 @@ export default function ResourceManager({
   );
 }
 
+/** One field, rendered for the canvas or (compact) the settings panel. */
+function FieldView({
+  f,
+  form,
+  setForm,
+  config,
+  conflict,
+  existingTags,
+  compact = false,
+}: {
+  f: FieldConfig;
+  form: Record<string, string>;
+  setForm: React.Dispatch<React.SetStateAction<Record<string, string>>>;
+  config: ResourceConfig;
+  conflict: Row | undefined;
+  existingTags: Set<string>;
+  compact?: boolean;
+}) {
+  const set = (v: string) => setForm((cur) => ({ ...cur, [f.name]: v }));
+  const value = form[f.name] ?? "";
+  const id = `fld-${config.key}-${f.name}`;
+
+  if (f.variant === "title") {
+    return (
+      <div className="flex flex-col gap-1">
+        <label htmlFor={id} className="sr-only">
+          {f.label}
+        </label>
+        <textarea
+          id={id}
+          rows={1}
+          // Re-measure on every render so long titles wrap fully on load too.
+          ref={(t) => {
+            if (t) {
+              t.style.height = "auto";
+              t.style.height = `${t.scrollHeight}px`;
+            }
+          }}
+          value={value}
+          placeholder={f.placeholder ?? "Title"}
+          onChange={(e) => set(e.target.value.replace(/\n/g, " "))}
+          onInput={(e) => {
+            const t = e.currentTarget;
+            t.style.height = "auto";
+            t.style.height = `${t.scrollHeight}px`;
+          }}
+          className="w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-[34px] font-semibold leading-[1.15] tracking-tight text-ink outline-none placeholder:text-muted/50 md:text-[42px]"
+        />
+        {f.help && <span className="text-[12px] text-muted">{f.help}</span>}
+      </div>
+    );
+  }
+
+  return (
+    <div className={`flex flex-col gap-1.5 ${f.emphasis ? "rounded-xl border-l-2 border-ink/60 bg-surface/60 py-3 pl-4 pr-3" : ""}`}>
+      {f.group && (
+        <p className="m-0 mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{f.group}</p>
+      )}
+      <label htmlFor={id} className={`font-medium text-ink ${compact ? "text-[13px]" : "text-[14px]"}`}>
+        {f.label}
+        {f.required && <span className="text-red-500"> *</span>}
+      </label>
+      {f.type === "textarea" ? (
+        <textarea
+          id={id}
+          rows={f.rows ?? 3}
+          value={value}
+          placeholder={f.placeholder}
+          onChange={(e) => set(e.target.value)}
+          className={`${inputClass} leading-relaxed`}
+        />
+      ) : f.type === "markdown" ? (
+        <MarkdownField id={id} value={value} onChange={set} large={config.layout === "writer"} />
+      ) : f.type === "select" ? (
+        <div className="flex items-center gap-3">
+          {config.iconField === f.name && (
+            <BrandIcon brand={value || ""} className="shrink-0 text-ink" size={22} />
+          )}
+          <select id={id} value={value} onChange={(e) => set(e.target.value)} className={inputClass}>
+            {f.options?.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : f.type === "image" ? (
+        <ImageField id={id} value={value} onChange={set} />
+      ) : (
+        <input
+          id={id}
+          type={f.type === "date" ? "date" : f.type === "url" ? "url" : "text"}
+          value={value}
+          placeholder={f.placeholder}
+          onChange={(e) => set(e.target.value)}
+          className={inputClass}
+        />
+      )}
+
+      {f.slug && (
+        <span className={`text-[12px] ${conflict ? "text-red-600 [[data-theme=dark]_&]:text-red-400" : "text-muted"}`}>
+          {conflict
+            ? `Already used by "${String(conflict[config.primaryField] ?? "another entry")}". Pick a different slug.`
+            : `URL: ${f.slug.prefix}${slugify(form[f.name] || form[f.slug.from] || "") || "post"}`}
+        </span>
+      )}
+
+      {f.name === "tags" && (
+        <TagChips
+          value={value}
+          onChange={set}
+          suggestions={[...new Set([...(f.tagSuggestions ?? []), ...existingTags])]}
+        />
+      )}
+
+      {f.help && <span className="text-[12px] leading-relaxed text-muted">{f.help}</span>}
+    </div>
+  );
+}
+
 /** Rendered Markdown with self-contained styling (admin only). */
 function MarkdownView({ source }: { source: string }) {
   if (!source.trim()) {
-    return <p className="m-0 text-xs text-neutral-600">Nothing to preview yet.</p>;
+    return <p className="m-0 text-[13px] text-muted">Nothing to preview yet.</p>;
   }
   return (
-    <div
-      className="text-sm leading-relaxed text-neutral-200 [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-neutral-600 [&_blockquote]:pl-3 [&_blockquote]:text-neutral-400 [&_code]:rounded [&_code]:bg-neutral-800 [&_code]:px-1 [&_h1]:mb-3 [&_h1]:mt-6 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-5 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:mb-2 [&_h3]:mt-4 [&_h3]:text-lg [&_h3]:font-bold [&_hr]:my-6 [&_hr]:border-neutral-700 [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-neutral-900 [&_pre]:p-3 [&_table]:my-3 [&_td]:border [&_td]:border-neutral-700 [&_td]:px-2 [&_th]:border [&_th]:border-neutral-700 [&_th]:px-2 [&_ul]:list-disc [&_ul]:pl-6"
-    >
+    <div className="text-[16px] leading-[1.75] text-ink [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_blockquote]:text-muted [&_code]:rounded [&_code]:bg-surface [&_code]:px-1 [&_h1]:mb-3 [&_h1]:mt-8 [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:mb-2 [&_h2]:mt-7 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:text-lg [&_h3]:font-semibold [&_hr]:my-8 [&_hr]:border-border [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-4 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-surface [&_pre]:p-3 [&_table]:my-3 [&_td]:border [&_td]:border-border [&_td]:px-2 [&_th]:border [&_th]:border-border [&_th]:px-2 [&_ul]:list-disc [&_ul]:pl-6">
       <ReactMarkdown remarkPlugins={[remarkGfm]}>{source}</ReactMarkdown>
     </div>
   );
 }
 
-/** Markdown textarea with a Write / Preview toggle and a word count. */
+/** Markdown body with a Write / Preview toggle and a word count. */
 function MarkdownField({
+  id,
   value,
   onChange,
-  inputClass,
+  large = false,
 }: {
+  id: string;
   value: string;
   onChange: (v: string) => void;
-  inputClass: string;
+  large?: boolean;
 }) {
   const [mode, setMode] = useState<"write" | "preview">("write");
   const words = value.trim() ? value.trim().split(/\s+/).length : 0;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <div className="flex gap-2">
+        <div className="inline-flex rounded-full border border-border p-0.5">
           {(["write", "preview"] as const).map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={`rounded-full border px-3 py-1 text-xs uppercase tracking-wider ${
-                mode === m
-                  ? "border-neutral-100 text-white"
-                  : "border-neutral-700 text-neutral-500 hover:text-neutral-300"
+              aria-pressed={mode === m}
+              className={`rounded-full px-3 py-1 text-[12px] font-medium capitalize transition-colors ${
+                mode === m ? "bg-ink text-[rgb(var(--c-base))]" : "text-muted hover:text-ink"
               }`}
             >
               {m}
             </button>
           ))}
         </div>
-        <span className="text-xs text-neutral-600">{words} words</span>
+        <span className="text-[12px] text-muted">
+          {words} words · Markdown
+        </span>
       </div>
       {mode === "write" ? (
         <textarea
-          rows={14}
+          id={id}
+          rows={large ? 24 : 14}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className={`${inputClass} font-mono`}
-          placeholder="# Markdown supported"
+          className={
+            large
+              ? "min-h-[60vh] w-full resize-y border-0 border-t border-border-soft bg-transparent px-0 pt-5 text-[17px] leading-[1.8] text-ink outline-none placeholder:text-muted/60"
+              : `${inputClass} font-mono text-[13px]`
+          }
+          placeholder={large ? "Tell your story…" : "Markdown supported"}
         />
       ) : (
-        <div className="min-h-[18rem] rounded-lg border border-neutral-700 bg-black p-4">
+        <div className={large ? "min-h-[60vh] border-t border-border-soft pt-5" : "min-h-[18rem] rounded-lg border border-border bg-base p-4"}>
           <MarkdownView source={value} />
         </div>
       )}
@@ -829,10 +1055,8 @@ function TagChips({
               e.preventDefault();
               onChange((on ? current.filter((t) => t !== tag) : [...current, tag]).join(", "));
             }}
-            className={`rounded-full border px-2 py-0.5 text-[11px] ${
-              on
-                ? "border-neutral-100 text-white"
-                : "border-neutral-700 text-neutral-500 hover:text-neutral-300"
+            className={`rounded-full border px-2 py-0.5 text-[11px] transition-colors ${
+              on ? "border-ink bg-ink text-[rgb(var(--c-base))]" : "border-border text-muted hover:text-ink"
             }`}
           >
             {tag}
@@ -855,49 +1079,39 @@ function PreviewModal({
   onClose: () => void;
 }) {
   const p = config.preview!;
-  const date = p.dateField ? String(row[p.dateField] ?? "") : "";
+  const date = p.dateField ? formatDate(row[p.dateField]) : "";
   const excerpt = p.excerptField ? String(row[p.excerptField] ?? "") : "";
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-4 md:p-10"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm md:p-10"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Preview"
     >
       <div
-        className="w-full max-w-2xl rounded-xl border border-neutral-700 bg-neutral-950 p-6"
+        className="w-full max-w-[760px] rounded-2xl border border-border bg-base p-6 shadow-2xl md:p-12"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <p className="m-0 text-xs text-yellow-300">
-            Admin-only preview. This is not a public page; drafts stay hidden from visitors.
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <p className="m-0 text-[12px] text-muted">
+            Admin-only preview. Drafts stay hidden from visitors.
           </p>
-          <button
-            onClick={onClose}
-            className="shrink-0 text-xs uppercase text-neutral-400 hover:text-white"
-          >
+          <button onClick={onClose} className={btn.ghost}>
             Close
           </button>
         </div>
-        <h2 className="m-0 text-2xl font-bold text-neutral-100">
+        <h2 className="m-0 text-[34px] font-semibold leading-tight tracking-tight text-ink">
           {String(row[config.primaryField] ?? "(untitled)")}
         </h2>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+        {excerpt && <p className="mb-0 mt-3 text-[19px] leading-relaxed text-muted">{excerpt}</p>}
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-[13px] text-muted">
           {date && <span>{date}</span>}
           {badges.map((b) => (
-            <span
-              key={b.label}
-              className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${
-                BADGE_TONE[b.tone ?? "neutral"]
-              }`}
-            >
-              {b.label}
-            </span>
+            <Pill key={b.label} b={b} />
           ))}
         </div>
-        {excerpt && <p className="mb-0 mt-4 text-sm italic text-neutral-400">{excerpt}</p>}
-        <div className="mt-4 border-t border-neutral-800 pt-4">
+        <div className="mt-8 border-t border-border pt-4">
           <MarkdownView source={String(row[p.bodyField] ?? "")} />
         </div>
       </div>
@@ -907,17 +1121,17 @@ function PreviewModal({
 
 /**
  * URL input paired with a direct file upload (Supabase Storage). Either paste a
- * URL or upload a file — on success the returned public URL fills the field.
+ * URL or upload a file; on success the returned public URL fills the field.
  * Shows a small live preview when a URL is present.
  */
 function ImageField({
+  id,
   value,
   onChange,
-  inputClass,
 }: {
+  id: string;
   value: string;
   onChange: (v: string) => void;
-  inputClass: string;
 }) {
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -946,13 +1160,14 @@ function ImageField({
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <input
+          id={id}
           type="url"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="https://… or upload →"
+          placeholder="https://… or upload"
           className={inputClass}
         />
-        <label className="shrink-0 cursor-pointer rounded-lg border border-neutral-700 px-3 py-2 text-xs uppercase text-neutral-300 transition-colors hover:border-neutral-400 hover:text-white">
+        <label className={`${btn.secondary} shrink-0 cursor-pointer py-1.5`}>
           {uploading ? "Uploading…" : "Upload"}
           <input
             type="file"
@@ -967,13 +1182,13 @@ function ImageField({
           />
         </label>
       </div>
-      {err && <p className="m-0 text-xs text-red-400">{err}</p>}
+      {err && <p className="m-0 text-[12px] text-red-600">{err}</p>}
       {value && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={value}
           alt="preview"
-          className="h-16 w-16 rounded border border-neutral-700 object-contain"
+          className="h-20 max-w-full rounded-lg border border-border bg-white object-contain p-1"
         />
       )}
     </div>

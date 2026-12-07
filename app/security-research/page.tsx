@@ -4,7 +4,13 @@ import PersonaChrome from "@/app/components/PersonaChrome";
 import PersonaFooter from "@/app/components/PersonaFooter";
 import Reveal from "@/app/components/Reveal";
 import { DevProjectCard, EmptyRow } from "@/app/components/ContentCards";
-import { getSecurityProjects, getTagShowcase, SECURITY_TAG } from "@/lib/data";
+import CollabStrip from "@/app/components/CollabStrip";
+import {
+  getSecurityProjects,
+  getTagShowcase,
+  getCollaborationsIn,
+  SECURITY_TAG,
+} from "@/lib/data";
 import type { NavSection } from "@/lib/personas";
 import type { DevProject } from "@/lib/types";
 
@@ -32,6 +38,7 @@ const NAV: NavSection[] = [
   { label: "Overview", href: "#overview" },
   { label: "How I work", href: "#methodology" },
   { label: "Findings", href: "#findings" },
+  { label: "Disclosed to", href: "#collaborations" },
 ];
 // Content lives in Supabase and these pages prerender at build time. Next keeps
 // the build-time data reads in .next/cache, which Vercel restores between
@@ -113,9 +120,12 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 export default async function SecurityResearchPage() {
-  const [projects, showcase] = await Promise.all([
+  const [projects, showcase, collaborations] = await Promise.all([
     getSecurityProjects(),
     getTagShowcase(SECURITY_TAG),
+    // Security collaborations only (bounties, disclosures, audits). Dev and
+    // community collaborations stay on the developer homepage.
+    getCollaborationsIn(["security"]),
   ]);
 
   const grouped = SEVERITY_ORDER.map((sev) => ({
@@ -275,6 +285,17 @@ export default async function SecurityResearchPage() {
               <EmptyRow label="Nothing published here yet." />
             )}
           </Reveal>
+
+          {/* ---- Security collaborations: same strip and modal as the homepage ---- */}
+          {collaborations.length > 0 && (
+            <Reveal
+              as="section"
+              id="collaborations"
+              className="mt-6 flex flex-col rounded-2xl border border-border px-5 py-4 scroll-mt-24 md:px-6"
+            >
+              <CollabStrip collaborations={collaborations} label="Disclosed to:" />
+            </Reveal>
+          )}
 
           {/* ---- Rules of engagement ---- */}
           <p className="mx-auto mt-8 max-w-3xl text-center text-xs leading-relaxed text-muted">

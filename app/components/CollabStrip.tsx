@@ -48,10 +48,28 @@ function paragraphs(text: string) {
     .filter(Boolean);
 }
 
+/**
+ * The write-up sections shown in the modal, in reading order. Empty ones are
+ * skipped, so a collaboration with only a role still opens a tidy card.
+ */
+function writeupSections(c: Collaboration): { key: string; heading: string; text: string }[] {
+  const out = [
+    { key: "about_company", heading: `About ${c.org}`, text: c.about_company ?? "" },
+    { key: "about_project", heading: "The work", text: c.about_project ?? "" },
+    { key: "what_i_did", heading: "What I did", text: c.what_i_did ?? "" },
+    { key: "personal_take", heading: "My take", text: c.personal_take ?? "" },
+    { key: "details", heading: "Notes", text: c.details ?? "" },
+  ];
+  return out.filter((s) => s.text.trim() !== "");
+}
+
 export default function CollabStrip({
   collaborations,
+  label = "Collaborated with:",
 }: {
   collaborations: Collaboration[];
+  /** Lead-in text before the marks, e.g. "Disclosed to:" on /security-research. */
+  label?: string;
 }) {
   const [active, setActive] = useState<Collaboration | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -81,7 +99,7 @@ export default function CollabStrip({
     <>
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
         <p className="m-0 shrink-0 whitespace-nowrap text-[11px] font-semibold uppercase leading-none tracking-widest text-muted">
-          Collaborated with:
+          {label}
         </p>
         <div className="collab-marquee relative min-w-0 flex-1 overflow-hidden">
           {[0, 1].map((copy) => (
@@ -131,7 +149,7 @@ export default function CollabStrip({
             role="dialog"
             aria-modal="true"
             aria-labelledby="collab-title"
-            className="relative flex max-h-[85vh] w-full max-w-lg flex-col gap-5 overflow-y-auto rounded-t-2xl border border-border bg-base p-6 text-ink shadow-2xl sm:rounded-2xl"
+            className="relative flex max-h-[88vh] w-full max-w-xl flex-col gap-6 overflow-y-auto rounded-t-2xl border border-border bg-base p-6 text-ink shadow-2xl sm:rounded-2xl"
           >
             <button
               ref={closeRef}
@@ -164,15 +182,33 @@ export default function CollabStrip({
             </div>
 
             {active.role && (
-              <p className="m-0 text-sm leading-relaxed text-ink">{active.role}</p>
+              <p className="m-0 text-[15px] font-medium leading-relaxed text-ink">
+                {active.role}
+              </p>
             )}
 
-            {active.details &&
-              paragraphs(active.details).map((t, i) => (
-                <p key={i} className="m-0 text-sm leading-relaxed text-muted">
-                  {t}
-                </p>
-              ))}
+            {writeupSections(active).map((sec) => (
+              <section
+                key={sec.key}
+                className={`flex flex-col gap-2 ${
+                  sec.key === "personal_take"
+                    ? "rounded-xl border-l-2 border-accent bg-surface/60 py-3 pl-4 pr-3"
+                    : ""
+                }`}
+              >
+                <h5 className="m-0 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                  {sec.heading}
+                </h5>
+                {paragraphs(sec.text).map((t, i) => (
+                  <p
+                    key={i}
+                    className="m-0 max-w-[62ch] text-[15px] leading-[1.7] text-muted"
+                  >
+                    {t}
+                  </p>
+                ))}
+              </section>
+            ))}
 
             {active.link_url && (
               <a

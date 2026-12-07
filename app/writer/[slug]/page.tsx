@@ -56,7 +56,7 @@ export default async function WriterPostPage({
       data-persona="writer"
       className="relative min-h-screen overflow-x-hidden bg-base pb-28 font-serif text-ink"
     >
-      <PersonaChrome persona="writer" />
+      <PersonaChrome persona="writer" sections={[]} />
 
       <article className="mx-auto max-w-reading px-6 pt-16">
         <Link
