@@ -109,7 +109,7 @@ export default async function SecurityResearchPage() {
           {/* ---- Introduction + How I work (two columns on desktop) ---- */}
           <div
             id="overview"
-            className="mb-12 border-b border-border pb-12 scroll-mt-24"
+            className="mb-12 border-b border-border pb-28 scroll-mt-24 md:pb-12"
           >
             <Link
               href="/"
