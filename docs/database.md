@@ -60,8 +60,11 @@ Organisations I worked with, shown as a logo strip with a popup.
 | `id` | uuid | Primary key |
 | `title` | text, not null | |
 | `description` | text, not null, default `''` | |
-| `youtube_id` | text, not null | The admin accepts a full YouTube URL or a bare ID and stores the ID |
-| `thumbnail_url` | text | Optional. Stored and editable, but public pages currently embed the YouTube player and do not display it |
+| `youtube_id` | text, not null | The provider's video or post id. The column name is leftover from when only YouTube was supported |
+| `provider` | text, not null, default `youtube` | `youtube`, `vimeo` or `x` (migration 012) |
+| `privacy_hash` | text | Unlisted hash on some Vimeo links |
+| `source_url` | text | Canonical URL used to rebuild the admin field and the X embed |
+| `thumbnail_url` | text | Optional. Auto-filled on save from YouTube or Vimeo oEmbed; X falls back to a generated cover. Public pages embed the player and do not display this |
 | `tags` | text[], default `{}` | |
 | `created_at` | timestamptz | |
 

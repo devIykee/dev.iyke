@@ -32,7 +32,6 @@ export const PERSONAS: Record<Persona, PersonaConfig> = {
     sections: [
       { label: "Reel", href: "#reel" },
       { label: "Case Studies", href: "#case-studies" },
-      { label: "Behind the Scenes", href: "#behind-the-scenes", desktopOnly: true },
       { label: "Contact", href: "#contact" },
     ],
   },
@@ -57,8 +56,6 @@ export const PERSONAS: Record<Persona, PersonaConfig> = {
     icon: "edit_note",
     sections: [
       { label: "Articles", href: "#articles" },
-      { label: "Case Studies", href: "#case-studies" },
-      { label: "Publications", href: "#publications", desktopOnly: true },
       { label: "Contact", href: "#contact" },
     ],
   },
@@ -81,7 +78,7 @@ export const DEFAULT_PERSONA_SETTINGS: Record<Persona, PersonaSettings> = {
     display_name: "Reel",
     intro_title: "Reel",
     intro_line:
-      "Demo videos of products I built for hackathons: Covenant on Stacks, Skimflow on Arc, and TradeGuard on Binance Agent OS.",
+      "Demo videos of products I built for hackathons, including Oiko from the NEAR Hackathon 2026, and CT Life.",
   },
   writer: {
     persona: "writer",

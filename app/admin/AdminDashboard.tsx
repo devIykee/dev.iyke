@@ -14,6 +14,7 @@ import type {
   PersonaSettings,
 } from "@/lib/types";
 import { SEVERITY_OPTIONS } from "@/lib/severity";
+import { formatVideoInput } from "@/lib/video";
 import { TOOLKIT_ICON_KEYS, TOOLKIT_ICON_LABELS } from "@/lib/icons";
 import {
   CATEGORY_LABEL,
@@ -180,11 +181,12 @@ const MOTION_CONFIG: ResourceConfig = {
     { name: "description", label: "Description", type: "textarea", rows: 5 },
     {
       name: "youtube",
-      label: "YouTube URL or video ID",
-      type: "text",
+      label: "Video URL",
+      type: "video",
       required: true,
-      // The row stores youtube_id; prefill the editable field from it.
-      readFrom: "youtube_id",
+      placeholder: "YouTube, Vimeo or X post URL",
+      help: "YouTube (watch, youtu.be, shorts, or an 11-character ID), Vimeo (including unlisted hash links), or an X/Twitter status URL.",
+      readValue: (row) => formatVideoInput(row),
       side: true,
     },
     { name: "thumbnail_url", label: "Thumbnail (optional)", type: "image", side: true },

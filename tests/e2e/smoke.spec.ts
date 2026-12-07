@@ -27,7 +27,7 @@ test.describe("persona pages", () => {
     await page.goto("/motion");
     await expect(page.getByRole("heading", { name: /Hello, I'm Iyke/i })).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByText(/Covenant on Stacks/i)).toBeVisible();
+    await expect(page.getByText(/NEAR Hackathon 2026/i)).toBeVisible();
     await expect(page.getByRole("navigation", { name: /section navigation/i })).toBeVisible();
     expect(errors, `console errors on /motion: ${errors.join("; ")}`).toEqual([]);
   });

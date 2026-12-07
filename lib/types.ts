@@ -19,11 +19,17 @@ export interface DevProject {
   created_at: string;
 }
 
+export type VideoProvider = "youtube" | "vimeo" | "x";
+
 export interface MotionProject {
   id: string;
   title: string;
   description: string;
+  /** Provider video or post id (legacy column name; used for YouTube, Vimeo and X). */
   youtube_id: string;
+  provider?: VideoProvider | null;
+  privacy_hash?: string | null;
+  source_url?: string | null;
   thumbnail_url: string | null;
   tags?: string[];
   created_at: string;
