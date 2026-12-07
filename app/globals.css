@@ -112,29 +112,6 @@ select:focus-visible,
   }
 }
 
-/* How I work hero wheel — progress bar and edge fade. */
-@keyframes how-i-work-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-.how-i-work-progress {
-  transform: scaleX(0);
-  transform-origin: left center;
-  animation: how-i-work-progress 2.8s linear forwards;
-}
-.how-i-work-progress.is-paused {
-  animation-play-state: paused;
-}
-.how-i-work-window {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
-}
-@media (prefers-reduced-motion: reduce) {
-  .how-i-work-progress {
-    animation: none;
-  }
-}
-
 /* ===========================================================================
    Semantic theme tokens — persona × mode (6 combos).
    Values are space-separated RGB channels so Tailwind can apply alpha, e.g.

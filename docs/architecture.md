@@ -16,7 +16,7 @@ Browser ──> /admin (client) ──> /api/admin/* ──(session check, servi
 | --- | --- | --- | --- |
 | `/` | `app/(developer)/page.tsx` | Static, ISR every 600 s | Hero, featured projects, projects peek, toolkit, collaborations with section `dev` or `community` |
 | `/projects` | `app/projects/page.tsx` | Static, ISR every 600 s | Every project with category `dev` |
-| `/security-research` | `app/security-research/page.tsx` | Static, ISR every 600 s | Hero intro and buttons, with a compact cycling How I work wheel centered on the right (and centered under the buttons on mobile); findings grouped High, Medium, Trust, Tooling, each with a 16:9 cover; collaborations with section `security` under "Disclosed to" |
+| `/security-research` | `app/security-research/page.tsx` | Static, ISR every 600 s | Hero intro and buttons, with a compact How I work pendulum centered on the right (and full-width under the buttons on mobile); findings grouped High, Medium, Trust, Tooling, each with a 16:9 cover; collaborations with section `security` under "Disclosed to" |
 | `/motion` | `app/motion/page.tsx` | Static (no interval) | Reel and videos; full hero or a slim intro, depending on `persona_settings.show_hero` |
 | `/motion/work` | `app/motion/work/page.tsx` | Static (no interval) | All motion projects |
 | `/writer` | `app/writer/page.tsx` | Static (no interval) | Published articles; full hero or a slim intro, depending on `persona_settings.show_hero` |
