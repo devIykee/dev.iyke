@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin-api";
 import type { Persona } from "@/lib/types";
 
@@ -43,6 +44,8 @@ export async function POST(req: Request) {
 
   // Revalidate the persona page so the new hero shows immediately.
   const { data } = guard.client.storage.from(BUCKET).getPublicUrl(path);
+  const home = persona === "developer" ? "/" : `/${persona}`;
+  revalidatePath(home);
   return NextResponse.json(
     { url: `${data.publicUrl}?v=${Date.now() % 100000}` },
     { status: 201 }

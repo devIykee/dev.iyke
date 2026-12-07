@@ -114,6 +114,21 @@ Optional intro and pins for a `/tags/<slug>` page.
 | `resume_url` | text | Optional role-specific resume link (migration 004) |
 | `created_at` | timestamptz | |
 
+### persona_settings
+
+Per-persona public display settings (migration 011). The routes stay `/`, `/motion` and `/writer`; only the visible name and intro change.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `persona` | text, primary key | `developer`, `motion` or `writer` |
+| `show_hero` | boolean, not null, default true | When false, the persona home shows a slim intro instead of the full-page hero |
+| `display_name` | text, not null | Used in the nav, page titles, metadata and "Back to …" links |
+| `intro_title` | text, default `''` | Heading on the slim intro; falls back to `display_name` if empty |
+| `intro_line` | text, default `''` | One or two sentences under the intro heading |
+| `updated_at` | timestamptz, default now() | |
+
+Shipping defaults: Developer has the hero on; Motion and Writer have it off, keep the names "Motion" and "Writer", and use intro copy taken from the live videos and articles.
+
 ## Migrations
 
 | File | What it does |
@@ -128,5 +143,6 @@ Optional intro and pins for a `/tags/<slug>` page.
 | `008_collaboration_details.sql` | Adds `collaborations.details` |
 | `009_collaboration_writeups.sql` | Adds `about_company`, `about_project`, `what_i_did`, `personal_take` |
 | `010_content_categories.sql` | Adds `dev_projects.category` and `collaborations.section` with check constraints, and backfills them from the `security-research` tag and the Security Research / Community labels |
+| `011_persona_settings.sql` | Adds `persona_settings` with public-read RLS, and seeds Developer (hero on), Motion and Writer (hero off, current names, intro copy from the live content) |
 
 To apply: open the Supabase SQL editor and run each new file in order, or apply it with the Supabase CLI or MCP. Run migrations before merging code that reads the new columns. Remember that data changes made this way do not trigger page revalidation (see [architecture](architecture.md#caching-and-revalidation)).

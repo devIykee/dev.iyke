@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import PersonaChrome from "@/app/components/PersonaChrome";
+import PersonaNav from "@/app/components/PersonaNav";
 import PersonaFooter from "@/app/components/PersonaFooter";
 import Reveal from "@/app/components/Reveal";
 import {
@@ -16,6 +16,7 @@ import {
   getDevProjects,
   getMotionProjects,
   getWriterPosts,
+  getAllPersonaSettings,
 } from "@/lib/data";
 import type { Persona } from "@/lib/types";
 
@@ -57,9 +58,10 @@ export default async function TagShowcasePage({
 }) {
   const { slug } = await params;
 
-  const [tags, showcase] = await Promise.all([
+  const [tags, showcase, allSettings] = await Promise.all([
     getHeroTagsBySlug(slug),
     getTagShowcase(slug),
+    getAllPersonaSettings(),
   ]);
 
   // Unknown tag → 404.
@@ -111,7 +113,7 @@ export default async function TagShowcasePage({
       data-persona={persona}
       className={`relative min-h-screen bg-base text-ink ${PERSONA_FONT[persona]}`}
     >
-      <PersonaChrome persona={persona} sections={NAV} />
+      <PersonaNav persona={persona} sections={NAV} />
 
       <div className="page-enter overflow-x-hidden pb-28">
         <main className="mx-auto max-w-bento px-4 pt-24 md:px-margin md:pt-28">
@@ -127,7 +129,7 @@ export default async function TagShowcasePage({
               <span className="material-symbols-outlined text-[16px]">
                 arrow_back
               </span>
-              Back to {config.name}
+              Back to {allSettings[persona].display_name}
             </Link>
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1 rounded-full border border-accent/60 bg-accent/5 px-4 py-1.5 text-sm font-medium text-accent">

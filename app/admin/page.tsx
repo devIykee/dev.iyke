@@ -12,6 +12,7 @@ import type {
   Collaboration,
   HeroTag,
   TagShowcase,
+  PersonaSettings,
 } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -47,9 +48,10 @@ export default async function AdminPage() {
   let collaborations: Collaboration[] = [];
   let heroTags: HeroTag[] = [];
   let tagShowcases: TagShowcase[] = [];
+  let personaSettings: PersonaSettings[] = [];
 
   if (client) {
-    const [d, m, w, t, c, ht, ts] = await Promise.all([
+    const [d, m, w, t, c, ht, ts, ps] = await Promise.all([
       client.from("dev_projects").select("*").order("created_at", { ascending: false }),
       client.from("motion_projects").select("*").order("created_at", { ascending: false }),
       client.from("writer_posts").select("*").order("date", { ascending: false }),
@@ -61,6 +63,7 @@ export default async function AdminPage() {
         .order("persona", { ascending: true })
         .order("sort_order", { ascending: true }),
       client.from("tag_showcases").select("*"),
+      client.from("persona_settings").select("*"),
     ]);
     dev = (d.data as DevProject[]) ?? [];
     motion = (m.data as MotionProject[]) ?? [];
@@ -69,6 +72,7 @@ export default async function AdminPage() {
     collaborations = (c.data as Collaboration[]) ?? [];
     heroTags = (ht.data as HeroTag[]) ?? [];
     tagShowcases = (ts.data as TagShowcase[]) ?? [];
+    personaSettings = (ps.data as PersonaSettings[]) ?? [];
   }
 
   const heroes = await getAllHeroImages();
@@ -84,6 +88,7 @@ export default async function AdminPage() {
       initialHeroes={heroes}
       initialTags={heroTags}
       initialShowcases={tagShowcases}
+      initialSettings={personaSettings}
     />
   );
 }

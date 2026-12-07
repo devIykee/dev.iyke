@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import PersonaChrome from "@/app/components/PersonaChrome";
+import PersonaNav from "@/app/components/PersonaNav";
 import PersonaFooter from "@/app/components/PersonaFooter";
 import Reveal from "@/app/components/Reveal";
 import { DevProjectCard, EmptyRow } from "@/app/components/ContentCards";
@@ -28,7 +28,7 @@ export default async function AllProjectsPage() {
       data-persona="developer"
       className="relative min-h-screen bg-base font-mono text-ink"
     >
-      <PersonaChrome persona="developer" sections={[]} />
+      <PersonaNav persona="developer" sections={[]} />
 
       <div className="page-enter overflow-x-hidden pb-28">
         <main

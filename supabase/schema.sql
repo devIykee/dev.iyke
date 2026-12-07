@@ -121,6 +121,17 @@ create table if not exists public.tag_showcases (
 
 alter table public.tag_showcases add column if not exists resume_url text;
 
+-- Per-persona display settings (migration 011): hero visibility, the public
+-- name used in nav and titles, and the slim intro shown when the hero is off.
+create table if not exists public.persona_settings (
+  persona      text primary key check (persona in ('developer', 'motion', 'writer')),
+  show_hero    boolean not null default true,
+  display_name text not null,
+  intro_title  text not null default '',
+  intro_line   text not null default '',
+  updated_at   timestamptz not null default now()
+);
+
 -- ---------------------------------------------------------------------------
 -- Row Level Security
 -- Public pages read with the anon key -> allow SELECT to everyone.
@@ -134,6 +145,7 @@ alter table public.collaborations   enable row level security;
 alter table public.toolkit_items    enable row level security;
 alter table public.hero_tags        enable row level security;
 alter table public.tag_showcases    enable row level security;
+alter table public.persona_settings enable row level security;
 
 do $$
 begin
@@ -164,6 +176,10 @@ begin
   -- tag_showcases
   if not exists (select 1 from pg_policies where policyname = 'tag_showcases public read') then
     create policy "tag_showcases public read" on public.tag_showcases for select using (true);
+  end if;
+  -- persona_settings
+  if not exists (select 1 from pg_policies where policyname = 'persona_settings public read') then
+    create policy "persona_settings public read" on public.persona_settings for select using (true);
   end if;
 end$$;
 
@@ -218,3 +234,22 @@ insert into public.tag_showcases (tag_slug, intro_blurb) values
   ('technical-writing', '[Intro blurb for #Technical-Writing goes here]'),
   ('case-studies',      '[Intro blurb for #Case-Studies goes here]')
 on conflict (tag_slug) do nothing;
+
+insert into public.persona_settings (persona, show_hero, display_name, intro_title, intro_line)
+values
+  ('developer', true,  'Developer', 'Developer', ''),
+  (
+    'motion',
+    false,
+    'Motion',
+    'Motion',
+    'Demo videos of products I built for hackathons: Covenant on Stacks, Skimflow on Arc, and TradeGuard on Binance Agent OS.'
+  ),
+  (
+    'writer',
+    false,
+    'Writer',
+    'Writer',
+    'I write about security research: bugs I found, how I rated them, and tools I have built. Every piece says what I tested and where the claim stops.'
+  )
+on conflict (persona) do nothing;

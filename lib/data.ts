@@ -9,6 +9,9 @@ import {
   seedHeroTags,
   seedTagShowcases,
 } from "./seed";
+import {
+  DEFAULT_PERSONA_SETTINGS,
+} from "./personas";
 import type {
   DevProject,
   MotionProject,
@@ -18,6 +21,7 @@ import type {
   HeroTag,
   TagShowcase,
   Persona,
+  PersonaSettings,
 } from "./types";
 
 /**
@@ -230,4 +234,49 @@ export async function getWriterPostBySlug(
   // Don't expose drafts on the public post route.
   if (post.status === "draft") return null;
   return post;
+}
+
+function fallbackSettings(): Record<Persona, PersonaSettings> {
+  return {
+    developer: { ...DEFAULT_PERSONA_SETTINGS.developer },
+    motion: { ...DEFAULT_PERSONA_SETTINGS.motion },
+    writer: { ...DEFAULT_PERSONA_SETTINGS.writer },
+  };
+}
+
+function normalizeSetting(
+  row: PersonaSettings,
+  fallback: PersonaSettings
+): PersonaSettings {
+  return {
+    persona: fallback.persona,
+    show_hero: Boolean(row.show_hero),
+    display_name: (row.display_name ?? "").trim() || fallback.display_name,
+    intro_title: row.intro_title ?? "",
+    intro_line: row.intro_line ?? "",
+  };
+}
+
+/** Public display settings for every persona (hero toggle, names, intro). */
+export async function getAllPersonaSettings(): Promise<
+  Record<Persona, PersonaSettings>
+> {
+  const out = fallbackSettings();
+  const supabase = getAnonClient();
+  if (!supabase) return out;
+  const { data, error } = await supabase.from("persona_settings").select("*");
+  if (error) {
+    console.error("[data] persona_settings:", error.message);
+    return out;
+  }
+  for (const row of (data ?? []) as PersonaSettings[]) {
+    if (row.persona === "developer" || row.persona === "motion" || row.persona === "writer") {
+      out[row.persona] = normalizeSetting(row, out[row.persona]);
+    }
+  }
+  return out;
+}
+
+export async function getPersonaSetting(persona: Persona): Promise<PersonaSettings> {
+  return (await getAllPersonaSettings())[persona];
 }

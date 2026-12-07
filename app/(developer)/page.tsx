@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import PersonaHeader from "@/app/components/PersonaHeader";
-import PersonaChrome from "@/app/components/PersonaChrome";
+import PersonaNav from "@/app/components/PersonaNav";
 import PersonaFooter from "@/app/components/PersonaFooter";
 import Reveal from "@/app/components/Reveal";
 import CollabStrip from "@/app/components/CollabStrip";
@@ -12,12 +12,14 @@ import {
 } from "@/app/components/ContentCards";
 import TerminalContact from "@/app/components/TerminalContact";
 import Link from "next/link";
+import SectionIntro from "@/app/components/SectionIntro";
 import {
   getFeaturedProjects,
   getEngineeringProjects,
   getCollaborationsIn,
   getToolkitItems,
   getHeroTags,
+  getPersonaSetting,
 } from "@/lib/data";
 import { getHeroImage } from "@/lib/hero";
 
@@ -34,13 +36,16 @@ const FEATURED_LIMIT = 3;
 // Admin writes still call revalidatePath for an immediate refresh.
 export const revalidate = 600;
 
-export const metadata: Metadata = {
-  title: "Developer",
-  description: "Architecting scalable, logic-driven systems.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPersonaSetting("developer");
+  return {
+    title: settings.display_name,
+    description: "Architecting scalable, logic-driven systems.",
+  };
+}
 
 export default async function DeveloperPage() {
-  const [featured, allEngineering, collaborations, toolkit, heroImage, tags] =
+  const [featured, allEngineering, collaborations, toolkit, heroImage, tags, settings] =
     await Promise.all([
       getFeaturedProjects(FEATURED_LIMIT),
       getEngineeringProjects(),
@@ -50,6 +55,7 @@ export default async function DeveloperPage() {
       getToolkitItems(),
       getHeroImage("developer"),
       getHeroTags("developer"),
+      getPersonaSetting("developer"),
     ]);
   const featuredIds = new Set(featured.map((p) => p.id));
   const peek = allEngineering.filter((p) => !featuredIds.has(p.id)).slice(0, 3);
@@ -61,12 +67,24 @@ export default async function DeveloperPage() {
     >
       {/* Chrome is a sibling of the animated/clipped content so its fixed nav is
           truly viewport-fixed (an ancestor transform/overflow would trap it). */}
-      <PersonaChrome persona="developer" />
+      <PersonaNav persona="developer" />
 
       <div className="page-enter overflow-x-hidden pb-28">
-        <PersonaHeader persona="developer" imageSrc={heroImage} tags={tags} />
+        {settings.show_hero ? (
+          <PersonaHeader persona="developer" imageSrc={heroImage} tags={tags} />
+        ) : (
+          <SectionIntro
+            persona="developer"
+            title={settings.intro_title.trim() || settings.display_name}
+            line={settings.intro_line}
+          />
+        )}
 
-        <main className="mx-auto max-w-bento px-4 pt-16 md:px-margin">
+        <main
+          className={`mx-auto max-w-bento px-4 md:px-margin ${
+            settings.show_hero ? "pt-16" : "pt-10 md:pt-12"
+          }`}
+        >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
           {/* PROJECTS — full width, internal 3-col grid */}
           <Reveal

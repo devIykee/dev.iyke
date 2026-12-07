@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import PersonaChrome from "@/app/components/PersonaChrome";
+import PersonaNav from "@/app/components/PersonaNav";
 import PersonaFooter from "@/app/components/PersonaFooter";
 import { getWriterPostBySlug } from "@/lib/data";
 
@@ -56,7 +56,7 @@ export default async function WriterPostPage({
       data-persona="writer"
       className="relative min-h-screen overflow-x-hidden bg-base pb-28 font-serif text-ink"
     >
-      <PersonaChrome persona="writer" sections={[]} />
+      <PersonaNav persona="writer" sections={[]} />
 
       <article className="mx-auto max-w-reading px-6 pt-16">
         <Link

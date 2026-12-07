@@ -99,3 +99,13 @@ export interface TagShowcase {
 
 // Persona identifiers used to parameterize shared layout.
 export type Persona = "motion" | "developer" | "writer";
+
+// Per-persona public display settings (migration 011). The URL stays
+// /motion or /writer; display_name is what visitors see in the nav and titles.
+export interface PersonaSettings {
+  persona: Persona;
+  show_hero: boolean;
+  display_name: string;
+  intro_title: string;
+  intro_line: string;
+}

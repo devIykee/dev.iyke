@@ -1,43 +1,67 @@
 import type { Metadata } from "next";
 import PersonaHeader from "@/app/components/PersonaHeader";
-import PersonaChrome from "@/app/components/PersonaChrome";
+import PersonaNav from "@/app/components/PersonaNav";
 import PersonaFooter from "@/app/components/PersonaFooter";
+import SectionIntro from "@/app/components/SectionIntro";
 import Link from "next/link";
 import Reveal from "@/app/components/Reveal";
 import SocialLinks from "@/app/components/SocialLinks";
 import { MotionCaseStudyCard } from "@/app/components/ContentCards";
-import { getMotionProjects, getHeroTags } from "@/lib/data";
+import { getMotionProjects, getHeroTags, getPersonaSetting } from "@/lib/data";
 import { getHeroImage } from "@/lib/hero";
 
 // Case-study cards shown before the "Show More" CTA (feature reel is separate).
 const CASE_STUDIES_PREVIEW = 6;
 
-export const metadata: Metadata = {
-  title: "Motion",
-  description: "Bringing interfaces to life through movement.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPersonaSetting("motion");
+  return {
+    title: settings.display_name,
+    description:
+      settings.intro_line.trim() || "Demo videos of products I built for hackathons.",
+  };
+}
 
 export default async function MotionPage() {
-  const [projects, heroImage, tags] = await Promise.all([
+  const [projects, heroImage, tags, settings] = await Promise.all([
     getMotionProjects(),
     getHeroImage("motion"),
     getHeroTags("motion"),
+    getPersonaSetting("motion"),
   ]);
   const [feature, ...rest] = projects;
   const previewRest = rest.slice(0, CASE_STUDIES_PREVIEW);
   const hasMoreCaseStudies = rest.length > CASE_STUDIES_PREVIEW;
+  const introTitle = settings.intro_title.trim() || settings.display_name;
+  const countLabel =
+    projects.length > 0
+      ? `${projects.length} video${projects.length === 1 ? "" : "s"}`
+      : undefined;
 
   return (
     <div
       data-persona="motion"
       className="relative min-h-screen bg-base font-sans text-ink"
     >
-      <PersonaChrome persona="motion" />
+      <PersonaNav persona="motion" />
 
       <div className="page-enter overflow-x-hidden pb-28">
-        <PersonaHeader persona="motion" imageSrc={heroImage} tags={tags} />
+        {settings.show_hero ? (
+          <PersonaHeader persona="motion" imageSrc={heroImage} tags={tags} />
+        ) : (
+          <SectionIntro
+            persona="motion"
+            title={introTitle}
+            line={settings.intro_line}
+            countLabel={countLabel}
+          />
+        )}
 
-        <main className="mx-auto max-w-bento px-4 pt-16 md:px-margin">
+        <main
+          className={`mx-auto max-w-bento px-4 md:px-margin ${
+            settings.show_hero ? "pt-16" : "pt-10 md:pt-12"
+          }`}
+        >
         {/* REEL — the lead feature video, large scale */}
         <Reveal as="section" id="reel" className="mb-16">
           <SectionLabel>Reel</SectionLabel>
