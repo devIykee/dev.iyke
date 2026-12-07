@@ -42,19 +42,26 @@ export async function getDevProjects(): Promise<DevProject[]> {
 }
 
 /**
- * The tag that marks a project as security research. Anything carrying it is
- * kept off the engineering portfolio and lives on /security-research instead,
- * so the two identities stay cleanly separated.
+ * Legacy tag that marked a project as security research before the explicit
+ * category column (migration 010). Only used as a fallback for rows that have
+ * no category (seed data, or a database without the migration).
  */
 export const SECURITY_TAG = "security-research";
 
-export function isSecurityProject(p: DevProject): boolean {
-  return Boolean(p.tags?.includes(SECURITY_TAG));
+/** The project's section: the category column, else inferred from tags. */
+export function projectCategory(p: DevProject): string {
+  const c = (p.category ?? "").trim();
+  if (c) return c;
+  return p.tags?.includes(SECURITY_TAG) ? "security" : "dev";
 }
 
-/** Engineering portfolio only. Security research is excluded. */
+export function isSecurityProject(p: DevProject): boolean {
+  return projectCategory(p) === "security";
+}
+
+/** Engineering portfolio only: category 'dev'. */
 export async function getEngineeringProjects(): Promise<DevProject[]> {
-  return (await getDevProjects()).filter((p) => !isSecurityProject(p));
+  return (await getDevProjects()).filter((p) => projectCategory(p) === "dev");
 }
 
 /** Security research only, for the dedicated /security-research page. */
@@ -86,6 +93,20 @@ export async function getCollaborations(): Promise<Collaboration[]> {
     return seedCollaborations;
   }
   return data as Collaboration[];
+}
+
+/** The collaboration's listing section: the section column, else inferred. */
+export function collabSection(c: Collaboration): string {
+  const s = (c.section ?? "").trim();
+  if (s) return s;
+  if (c.category === "Security Research") return "security";
+  if (c.category === "Community") return "community";
+  return "dev";
+}
+
+/** Collaborations listed in the given sections only, in admin order. */
+export async function getCollaborationsIn(sections: string[]): Promise<Collaboration[]> {
+  return (await getCollaborations()).filter((c) => sections.includes(collabSection(c)));
 }
 
 export async function getToolkitItems(): Promise<ToolkitItem[]> {

@@ -49,10 +49,10 @@ export default function HeroManager({
 
   return (
     <div>
-      <h2 className="m-0 mb-1 text-xs uppercase tracking-widest text-neutral-500">
+      <h2 className="m-0 mb-1 text-[13px] font-semibold text-ink">
         Hero photos
       </h2>
-      <p className="m-0 mb-6 text-xs text-neutral-500">
+      <p className="m-0 mb-6 text-xs text-muted">
         Each persona shows its own hero image. Upload to replace — changes appear
         on the public page on the next load.
       </p>
@@ -63,12 +63,12 @@ export default function HeroManager({
         {PERSONAS.map((p) => (
           <div
             key={p.id}
-            className="flex flex-col gap-3 rounded-xl border border-neutral-800 p-4"
+            className="flex flex-col gap-3 rounded-xl border border-border p-4"
           >
-            <span className="text-xs uppercase tracking-wider text-neutral-400">
+            <span className="text-[13px] font-medium text-muted">
               {p.label}
             </span>
-            <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-neutral-700 bg-black">
+            <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-border bg-surface">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={images[p.id]}
@@ -76,7 +76,7 @@ export default function HeroManager({
                 className="h-full w-full object-cover"
               />
             </div>
-            <label className="cursor-pointer rounded-lg border border-neutral-700 px-3 py-2 text-center text-xs uppercase tracking-wider text-neutral-300 transition-colors hover:border-neutral-400 hover:text-white">
+            <label className="cursor-pointer rounded-lg border border-border px-3 py-2 text-center text-[13px] font-medium text-ink transition-colors hover:border-accent hover:text-ink">
               {busy === p.id ? "Uploading…" : "Replace photo"}
               <input
                 type="file"

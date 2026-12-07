@@ -18,7 +18,7 @@ export default async function AllMotionWorkPage() {
       data-persona="motion"
       className="relative min-h-screen bg-base font-sans text-ink"
     >
-      <PersonaChrome persona="motion" />
+      <PersonaChrome persona="motion" sections={[]} />
 
       <div className="page-enter overflow-x-hidden pb-28">
         <main

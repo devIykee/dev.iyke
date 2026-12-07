@@ -15,7 +15,7 @@ import Link from "next/link";
 import {
   getFeaturedProjects,
   getEngineeringProjects,
-  getCollaborations,
+  getCollaborationsIn,
   getToolkitItems,
   getHeroTags,
 } from "@/lib/data";
@@ -44,7 +44,9 @@ export default async function DeveloperPage() {
     await Promise.all([
       getFeaturedProjects(FEATURED_LIMIT),
       getEngineeringProjects(),
-      getCollaborations(),
+      // Dev and community collaborations only; security ones live on
+      // /security-research.
+      getCollaborationsIn(["dev", "community"]),
       getToolkitItems(),
       getHeroImage("developer"),
       getHeroTags("developer"),

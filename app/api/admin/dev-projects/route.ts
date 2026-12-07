@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin, readJson, parseTags } from "@/lib/admin-api";
 import { revalidatePath } from "next/cache";
 import { parseSeverity, isMissingSeverityColumn } from "@/lib/severity";
+import { PROJECT_CATEGORIES, parseChoice } from "@/lib/categories";
 
 const TABLE = "dev_projects";
 
@@ -30,6 +31,7 @@ export async function POST(req: Request) {
     tags?: string;
     featured?: string | boolean;
     severity?: string | null;
+    category?: string;
   }>(req);
   if (!body?.title?.trim()) {
     return NextResponse.json({ error: "Title is required." }, { status: 400 });
@@ -38,6 +40,10 @@ export async function POST(req: Request) {
   if (severity === "invalid") {
     return NextResponse.json({ error: "Severity must be High, Medium, Trust or Tooling." }, { status: 400 });
   }
+  const category = parseChoice(body.category, PROJECT_CATEGORIES);
+  if (category === "invalid") {
+    return NextResponse.json({ error: "Category must be dev, security, motion or writing." }, { status: 400 });
+  }
   const row: Record<string, unknown> = {
     title: body.title.trim(),
     description: body.description?.trim() ?? "",
@@ -45,6 +51,7 @@ export async function POST(req: Request) {
     link: body.link?.trim() || null,
     tags: parseTags(body.tags),
     featured: body.featured === true || body.featured === "true",
+    ...(category ? { category } : {}),
   };
   let { data, error } = await guard.client
     .from(TABLE)
@@ -75,6 +82,7 @@ export async function PUT(req: Request) {
     tags?: string;
     featured?: string | boolean;
     severity?: string | null;
+    category?: string;
   }>(req);
   if (!body?.id) {
     return NextResponse.json({ error: "id is required." }, { status: 400 });
@@ -83,6 +91,10 @@ export async function PUT(req: Request) {
   if (severity === "invalid") {
     return NextResponse.json({ error: "Severity must be High, Medium, Trust or Tooling." }, { status: 400 });
   }
+  const category = parseChoice(body.category, PROJECT_CATEGORIES);
+  if (category === "invalid") {
+    return NextResponse.json({ error: "Category must be dev, security, motion or writing." }, { status: 400 });
+  }
   const row: Record<string, unknown> = {
     title: body.title?.trim(),
     description: body.description?.trim() ?? "",
@@ -90,6 +102,7 @@ export async function PUT(req: Request) {
     link: body.link?.trim() || null,
     tags: parseTags(body.tags),
     featured: body.featured === true || body.featured === "true",
+    ...(category ? { category } : {}),
   };
   let { data, error } = await guard.client
     .from(TABLE)

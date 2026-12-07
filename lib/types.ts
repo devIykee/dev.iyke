@@ -13,6 +13,9 @@ export interface DevProject {
   featured?: boolean;
   // Finding severity, used to group cards on /security-research.
   severity?: string | null;
+  // Which section the project belongs to (migration 010): dev | security |
+  // motion | writing. Public pages route on this, not on tags.
+  category?: string | null;
   created_at: string;
 }
 
@@ -49,6 +52,15 @@ export interface Collaboration {
   category?: string | null;
   // Longer write-up shown in the homepage modal (migration 008).
   details?: string | null;
+  // Structured write-up shown as sections in the modal (migration 009).
+  about_company?: string | null;
+  about_project?: string | null;
+  what_i_did?: string | null;
+  // Iyke's own words only; never generated.
+  personal_take?: string | null;
+  // Where the collaboration is listed (migration 010): dev | community |
+  // security | motion | writing.
+  section?: string | null;
   sort_order: number;
 }
 

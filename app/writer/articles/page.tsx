@@ -28,7 +28,7 @@ export default async function AllArticlesPage() {
       data-persona="writer"
       className="relative min-h-screen bg-base font-serif text-ink"
     >
-      <PersonaChrome persona="writer" />
+      <PersonaChrome persona="writer" sections={[]} />
 
       <div className="page-enter overflow-x-hidden pb-28">
         <main id="articles" className="mx-auto max-w-reading px-6 pt-24 md:pt-28">

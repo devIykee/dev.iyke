@@ -23,6 +23,8 @@ create table if not exists public.dev_projects (
   featured       boolean not null default false,
   created_at     timestamptz not null default now()
 );
+-- Section the project belongs to (migration 010): dev | security | motion | writing.
+alter table public.dev_projects add column if not exists category text not null default 'dev';
 
 create table if not exists public.motion_projects (
   id            uuid primary key default gen_random_uuid(),
@@ -77,6 +79,12 @@ alter table public.collaborations add column if not exists logo_url   text;
 alter table public.collaborations add column if not exists link_url   text;
 alter table public.collaborations add column if not exists sort_order integer not null default 0;
 alter table public.collaborations add column if not exists category   text;
+alter table public.collaborations add column if not exists about_company text;
+alter table public.collaborations add column if not exists about_project text;
+alter table public.collaborations add column if not exists what_i_did    text;
+alter table public.collaborations add column if not exists personal_take text;
+-- Routing field (migration 010): dev | security | community | motion | writing.
+alter table public.collaborations add column if not exists section text not null default 'dev';
 
 create table if not exists public.toolkit_items (
   id         uuid primary key default gen_random_uuid(),

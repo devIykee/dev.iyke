@@ -28,7 +28,7 @@ export default async function AllProjectsPage() {
       data-persona="developer"
       className="relative min-h-screen bg-base font-mono text-ink"
     >
-      <PersonaChrome persona="developer" />
+      <PersonaChrome persona="developer" sections={[]} />
 
       <div className="page-enter overflow-x-hidden pb-28">
         <main
