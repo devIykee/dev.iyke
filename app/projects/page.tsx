@@ -7,8 +7,8 @@ import { DevProjectCard, EmptyRow } from "@/app/components/ContentCards";
 import { getEngineeringProjects } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "All Projects",
-  description: "The full engineering portfolio.",
+  title: "All Software Products",
+  description: "The full list of software products.",
 };
 
 // Engineering only. Security research is a separate portfolio, reachable from
@@ -46,10 +46,10 @@ export default async function AllProjectsPage() {
               Back to home
             </Link>
             <h1 className="m-0 text-h2 uppercase tracking-widest text-ink">
-              <span className="mr-2 text-accent">//</span> All Projects
+              <span className="mr-2 text-accent">//</span> All Software Products
             </h1>
             <p className="m-0 text-sm text-muted">
-              {projects.length} engineering project
+              {projects.length} software product
               {projects.length === 1 ? "" : "s"}.
             </p>
           </div>
@@ -63,7 +63,7 @@ export default async function AllProjectsPage() {
               ))}
             </div>
           ) : (
-            <EmptyRow label="No projects yet." />
+            <EmptyRow label="No software products yet." />
           )}
         </main>
 

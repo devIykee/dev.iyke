@@ -9,7 +9,7 @@ export interface DevProject {
   link: string | null;
   // Tag slugs this project belongs to. Drives auto-discovery on /tags/<slug>.
   tags?: string[];
-  // Pinned to the homepage's Featured Projects row.
+  // Pinned to the homepage's Software Products row.
   featured?: boolean;
   // Finding severity, used to group cards on /security-research.
   severity?: string | null;

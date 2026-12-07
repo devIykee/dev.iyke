@@ -4,7 +4,7 @@ The portfolio of Iyke (devIykee): one site that covers four kinds of work, each 
 
 | Area | Route | What it shows |
 | --- | --- | --- |
-| Developer | `/`, `/projects` | Things I built: featured projects, the full project list, toolkit, collaborations with dev teams and communities |
+| Developer | `/`, `/projects` | Things I built: software products, the full product list, toolkit, collaborations with dev teams and communities |
 | Security Research | `/security-research` | Bug hunts, disclosures and audits grouped by severity, plus the teams I disclosed to |
 | Motion | `/motion`, `/motion/work` | Motion design reel and videos |
 | Writer | `/writer`, `/writer/articles`, `/writer/[slug]` | Articles and case studies written in Markdown |
