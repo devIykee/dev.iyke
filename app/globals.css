@@ -314,10 +314,37 @@ select:focus-visible,
 [data-theme="dark"] .collab-mark {
   filter: brightness(0) invert(1);
 }
-.collab-scroll {
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+/* Marquee: two identical tracks side by side, the pair slides left by exactly
+   one track width, so the loop is seamless. Pauses on hover/focus; with
+   reduced motion it becomes a plain horizontally scrollable row. */
+.collab-marquee {
+  display: flex;
+  width: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
 }
-.collab-scroll::-webkit-scrollbar {
-  display: none;
+.collab-track {
+  flex-shrink: 0;
+  min-width: max-content;
+  animation: collab-marquee 55s linear infinite;
+}
+.collab-marquee:hover .collab-track,
+.collab-marquee:focus-within .collab-track {
+  animation-play-state: paused;
+}
+@keyframes collab-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+.collab-wordmark {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .collab-marquee {
+    overflow-x: auto !important;
+    scrollbar-width: none;
+  }
+  .collab-marquee::-webkit-scrollbar { display: none; }
+  .collab-track { animation: none; }
+  .collab-dup { display: none; }
 }
