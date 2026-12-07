@@ -60,6 +60,22 @@ alter table public.writer_posts    add column if not exists tags text[] not null
 alter table public.dev_projects add column if not exists featured boolean not null default false;
 create index if not exists dev_projects_tags_idx    on public.dev_projects    using gin (tags);
 create index if not exists motion_projects_tags_idx on public.motion_projects using gin (tags);
+
+-- Video providers (migration 012). youtube_id still holds the provider's id.
+alter table public.motion_projects add column if not exists provider text not null default 'youtube';
+alter table public.motion_projects add column if not exists privacy_hash text;
+alter table public.motion_projects add column if not exists source_url text;
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'motion_projects_provider_check'
+  ) then
+    alter table public.motion_projects
+      add constraint motion_projects_provider_check
+      check (provider in ('youtube', 'vimeo', 'x'));
+  end if;
+end$$;
+
 create index if not exists writer_posts_tags_idx    on public.writer_posts    using gin (tags);
 
 create table if not exists public.collaborations (
@@ -243,7 +259,7 @@ values
     false,
     'Motion',
     'Motion',
-    'Demo videos of products I built for hackathons: Covenant on Stacks, Skimflow on Arc, and TradeGuard on Binance Agent OS.'
+    'Demo videos of products I built for hackathons, including Oiko from the NEAR Hackathon 2026, and CT Life.'
   ),
   (
     'writer',

@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import BrandIcon from "@/lib/BrandIcon";
 import { slugify } from "@/lib/slug";
+import VideoField from "./VideoField";
 
 export type FieldType =
   | "text"
@@ -14,7 +15,8 @@ export type FieldType =
   | "date"
   | "markdown"
   | "select"
-  | "image";
+  | "image"
+  | "video";
 
 export interface SelectOption {
   value: string;
@@ -27,6 +29,8 @@ export interface FieldConfig {
   type: FieldType;
   required?: boolean;
   readFrom?: string; // key to prefill from when editing (defaults to `name`)
+  /** Override prefill (used to rebuild a YouTube/Vimeo/X URL from stored parts). */
+  readValue?: (row: Record<string, unknown>) => string;
   options?: SelectOption[]; // for type: "select"
   /** Small helper text shown under the input. */
   help?: string;
@@ -121,7 +125,7 @@ function emptyForm(fields: FieldConfig[], scope?: Scope): Record<string, string>
 function rowToForm(fields: FieldConfig[], row: Row): Record<string, string> {
   const next: Record<string, string> = {};
   for (const f of fields) {
-    const val = row[f.readFrom ?? f.name];
+    const val = f.readValue ? f.readValue(row) : row[f.readFrom ?? f.name];
     next[f.name] = val == null ? "" : Array.isArray(val) ? val.join(", ") : String(val);
   }
   return next;
@@ -929,6 +933,8 @@ function FieldView({
         </div>
       ) : f.type === "image" ? (
         <ImageField id={id} value={value} onChange={set} />
+      ) : f.type === "video" ? (
+        <VideoField id={id} value={value} onChange={set} placeholder={f.placeholder} inputClass={inputClass} />
       ) : (
         <input
           id={id}

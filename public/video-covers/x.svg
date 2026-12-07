@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="X post">
+  <rect width="1280" height="720" fill="#111111"/>
+  <text x="80" y="360" fill="#f5f5f5" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="56" font-weight="600">X post</text>
+  <text x="80" y="430" fill="#888888" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="28">Video will embed from the original post.</text>
+</svg>

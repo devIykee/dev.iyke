@@ -126,46 +126,6 @@ export default async function WriterPage() {
 
         <hr className="my-14 border-t border-border" />
 
-        {/* CASE STUDIES */}
-        <Reveal as="section" id="case-studies">
-          <h3 className="m-0 mb-6 font-serif text-h2 font-bold text-ink">
-            Case studies
-          </h3>
-          <p className="text-lg leading-relaxed text-muted">
-            Long-form breakdowns of narrative and conversion work — pairing the
-            brief, the draft, and the measured result. New studies are added as
-            projects wrap.
-          </p>
-        </Reveal>
-
-        <hr className="my-14 border-t border-border" />
-
-        {/* PUBLICATIONS */}
-        <Reveal as="section" id="publications">
-          <h3 className="m-0 mb-6 font-serif text-h2 font-bold text-ink">
-            Publications
-          </h3>
-          <ul className="m-0 flex list-none flex-col gap-4 p-0">
-            {[
-              { org: "The Editorial", role: "Guest essayist" },
-              { org: "Field Notes Quarterly", role: "Contributing writer" },
-              { org: "Longform Weekly", role: "Featured author" },
-            ].map((pub) => (
-              <li
-                key={pub.org}
-                className="flex items-baseline justify-between border-b border-border pb-4"
-              >
-                <span className="font-serif text-lg font-bold text-ink">
-                  {pub.org}
-                </span>
-                <span className="text-sm text-muted">{pub.role}</span>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-
-        <hr className="my-14 border-t border-border" />
-
         {/* CONTACT */}
         <Reveal as="section" id="contact" className="pb-8">
           <h3 className="m-0 mb-6 font-serif text-h2 font-bold text-ink">

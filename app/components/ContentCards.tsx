@@ -1,4 +1,6 @@
 import AppImage from "./AppImage";
+import VideoEmbed from "./VideoEmbed";
+import { videoFromProject } from "@/lib/video";
 import BrandIcon from "@/lib/BrandIcon";
 import ScreenshotFrame from "./ScreenshotFrame";
 import type {
@@ -59,15 +61,7 @@ export function DevProjectCard({
 export function MotionCaseStudyCard({ p }: { p: MotionProject }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface transition-transform duration-200 hover:-translate-y-1">
-      <div className="aspect-video w-full bg-base">
-        <iframe
-          className="h-full w-full"
-          src={`https://www.youtube.com/embed/${p.youtube_id}`}
-          title={p.title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-        />
-      </div>
+      <VideoEmbed {...videoFromProject(p)} />
       <div className="flex flex-1 flex-col p-5">
         <h4 className="mb-2 text-lg font-extrabold text-ink">{p.title}</h4>
         <p className="line-clamp-3 text-sm text-muted">{p.description}</p>

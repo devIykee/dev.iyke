@@ -100,5 +100,9 @@ Save on each card writes the settings and refreshes every public page, including
 
 ## Motion and Toolkit
 
-- Motion: title, description, a YouTube URL or bare video ID, optional thumbnail and tags.
+- Motion: title, description, a video URL, optional thumbnail and tags. The same video field accepts:
+  - YouTube: `youtube.com/watch?v=…`, `youtu.be/…`, `youtube.com/embed/…`, `youtube.com/shorts/…`, or an 11-character video ID
+  - Vimeo: `vimeo.com/<id>`, `vimeo.com/<id>/<hash>` (unlisted), or `player.vimeo.com/video/<id>?h=<hash>`
+  - X / Twitter: `x.com/…/status/<id>` or `twitter.com/…/status/<id>` (the public page uses the official X embed)
+  The provider is detected automatically and a preview appears under the field. If you leave the thumbnail blank, a YouTube or Vimeo thumbnail is stored on save; an X post uses a generated cover.
 - Toolkit: tool name and an icon from a curated list; reorder with the arrows.

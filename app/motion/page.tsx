@@ -7,6 +7,8 @@ import Link from "next/link";
 import Reveal from "@/app/components/Reveal";
 import SocialLinks from "@/app/components/SocialLinks";
 import { MotionCaseStudyCard } from "@/app/components/ContentCards";
+import VideoEmbed from "@/app/components/VideoEmbed";
+import { videoFromProject } from "@/lib/video";
 import { getMotionProjects, getHeroTags, getPersonaSetting } from "@/lib/data";
 import { getHeroImage } from "@/lib/hero";
 
@@ -67,15 +69,7 @@ export default async function MotionPage() {
           <SectionLabel>Reel</SectionLabel>
           {feature ? (
             <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-              <div className="aspect-video w-full bg-base">
-                <iframe
-                  className="h-full w-full"
-                  src={`https://www.youtube.com/embed/${feature.youtube_id}`}
-                  title={feature.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
+              <VideoEmbed {...videoFromProject(feature)} />
               <div className="flex flex-col gap-2 p-6 md:flex-row md:items-center md:justify-between">
                 <h3 className="m-0 text-h3 font-extrabold text-ink">
                   {feature.title}
@@ -117,30 +111,12 @@ export default async function MotionPage() {
           )}
         </Reveal>
 
-        {/* BEHIND THE SCENES — flat placeholder tiles (no real assets yet) */}
-        <Reveal as="section" id="behind-the-scenes" className="mb-16">
-          <SectionLabel>Behind the Scenes</SectionLabel>
-          <div className="grid grid-cols-2 gap-gutter md:grid-cols-4">
-            {["Storyboards", "Rig Setup", "Color Pass", "Final Render"].map(
-              (label) => (
-                <div
-                  key={label}
-                  className="flex aspect-square items-center justify-center rounded-xl border border-border bg-surface"
-                >
-                  <span className="text-label uppercase text-muted">{label}</span>
-                </div>
-              )
-            )}
-          </div>
-        </Reveal>
-
         {/* CONTACT */}
         <Reveal as="section" id="contact" className="mb-8">
           <SectionLabel>Contact</SectionLabel>
           <div className="flex flex-col items-start gap-4 rounded-2xl border border-border bg-surface p-8">
             <p className="max-w-xl text-muted">
-              Have a sequence that needs to move? Let&apos;s talk about your next
-              motion project.
+              If you want to talk about a project, email me.
             </p>
             <a
               href="mailto:eokorie1911@gmail.com"
