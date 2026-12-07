@@ -190,7 +190,7 @@ const MOTION_CONFIG: ResourceConfig = {
       readValue: (row) => formatVideoInput(row),
       side: true,
     },
-    { name: "thumbnail_url", label: "Thumbnail (optional)", type: "image", side: true },
+    { name: "thumbnail_url", label: "Thumbnail (optional)", type: "image", side: true, help: "Shown on the /motion grid. YouTube fills this from the video if left empty. For an X post, upload a still or keep the stored poster; otherwise the card shows a generated cover with the title." },
     { name: "tags", label: "Tags", type: "text", side: true, placeholder: "comma, separated" },
   ],
 };
