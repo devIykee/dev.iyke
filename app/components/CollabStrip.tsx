@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Collaboration } from "@/lib/types";
 
 /**
@@ -30,7 +31,7 @@ function Mark({ c, large = false }: { c: Collaboration; large?: boolean }) {
     <span
       aria-hidden="true"
       className={`collab-wordmark whitespace-nowrap font-bold tracking-tight ${
-        large ? "text-2xl" : "text-base md:text-lg"
+        large ? "text-[24px]" : "text-[16px] md:text-[18px]"
       }`}
     >
       {c.org}
@@ -81,7 +82,7 @@ export default function CollabStrip({
           Collaborated with:
         </p>
         <ul
-          className="collab-scroll m-0 flex list-none items-center gap-x-9 gap-y-6 overflow-x-auto p-0 pb-2 md:flex-wrap md:overflow-visible md:pb-0"
+          className="collab-scroll [mask-image:linear-gradient(to_right,#000_88%,transparent)] md:[mask-image:none] m-0 flex list-none items-center gap-x-9 gap-y-6 overflow-x-auto p-0 pb-2 md:flex-wrap md:overflow-visible md:pb-0"
           aria-label="Collaborations"
         >
           {collaborations.map((c) => (
@@ -103,9 +104,11 @@ export default function CollabStrip({
         </ul>
       </div>
 
-      {active && (
+      {active &&
+        createPortal(
         <div
-          className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-6"
+          data-persona="developer"
+          className="fixed inset-0 z-[100] font-mono flex items-end justify-center p-0 sm:items-center sm:p-6"
           role="presentation"
         >
           <div
@@ -175,7 +178,8 @@ export default function CollabStrip({
               </a>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
