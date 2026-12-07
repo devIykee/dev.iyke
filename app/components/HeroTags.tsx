@@ -32,14 +32,16 @@ const LABEL_BASE =
   "inline-block rounded-[5px] bg-accent px-3 py-1 text-[13px] font-semibold leading-tight tracking-tight text-accent-ink shadow-[0_1px_2px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_4px_8px_rgba(0,0,0,0.32)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-base";
 
 export default function HeroTags({ tags }: { tags: HeroTag[] }) {
-  if (!tags.length) return null;
+  // security-research is in the persona switcher, so it is not also a hero pill.
+  const visible = tags.filter((t) => t.slug !== "security-research");
+  if (!visible.length) return null;
 
   return (
     <div
       className="hero-in mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:justify-start"
       style={{ animationDelay: "340ms" }}
     >
-      {tags.map((tag, i) => {
+      {visible.map((tag, i) => {
         const { rot, hover } = ROTATIONS[i % ROTATIONS.length];
         return (
           <Link

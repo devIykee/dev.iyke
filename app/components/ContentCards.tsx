@@ -150,7 +150,7 @@ export function CollaborationRow({ c }: { c: Collaboration }) {
       <span className="pl-11 text-sm leading-snug text-muted sm:pl-0">
         {c.role}
       </span>
-      {c.category && (
+      {c.category && c.category.trim().toLowerCase() !== "security research" && (
         <span className="ml-11 w-fit whitespace-nowrap rounded-full border border-border px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-muted sm:ml-0 sm:justify-self-end">
           {c.category}
         </span>

@@ -157,9 +157,21 @@ export async function getWriterPosts(): Promise<WriterPost[]> {
   return (data as WriterPost[]).filter((p) => p.status !== "draft");
 }
 
+/**
+ * Hero slugs hidden on public pages because the persona switcher already
+ * links there. The row stays in the database and in /admin.
+ */
+const HIDDEN_PUBLIC_HERO_SLUGS = new Set(["security-research"]);
+
+function publicHeroTags(tags: HeroTag[]): HeroTag[] {
+  return tags.filter((t) => !HIDDEN_PUBLIC_HERO_SLUGS.has(t.slug));
+}
+
 export async function getHeroTags(persona: Persona): Promise<HeroTag[]> {
   const supabase = getAnonClient();
-  if (!supabase) return seedHeroTags.filter((t) => t.persona === persona);
+  if (!supabase) {
+    return publicHeroTags(seedHeroTags.filter((t) => t.persona === persona));
+  }
   const { data, error } = await supabase
     .from("hero_tags")
     .select("*")
@@ -167,9 +179,9 @@ export async function getHeroTags(persona: Persona): Promise<HeroTag[]> {
     .order("sort_order", { ascending: true });
   if (error) {
     console.error("[data] hero_tags:", error.message);
-    return seedHeroTags.filter((t) => t.persona === persona);
+    return publicHeroTags(seedHeroTags.filter((t) => t.persona === persona));
   }
-  return data as HeroTag[];
+  return publicHeroTags(data as HeroTag[]);
 }
 
 // All hero tags matching a slug (a slug may appear for more than one persona,

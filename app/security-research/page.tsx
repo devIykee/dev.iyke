@@ -17,7 +17,7 @@ import type { DevProject } from "@/lib/types";
 
 /**
  * The dedicated security-research portfolio, separate from the engineering
- * portfolio on / and /projects. Reached from the SecRes hero tag.
+ * portfolio on / and /projects. Reached from the persona switcher.
  *
  * Everything under "Findings & Disclosures" is data-driven: any dev_project
  * tagged `security-research` appears here automatically and is kept off the
@@ -111,17 +111,7 @@ export default async function SecurityResearchPage() {
             id="overview"
             className="mb-12 border-b border-border pb-28 scroll-mt-24 md:pb-12"
           >
-            <Link
-              href="/"
-              className="inline-flex w-fit items-center gap-2 text-sm text-muted transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              <span className="material-symbols-outlined text-[16px]">
-                arrow_back
-              </span>
-              Back to engineering portfolio
-            </Link>
-
-            <div className="mt-8 grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
               <div className="flex flex-col gap-5 lg:col-span-7">
                 <h1 className="m-0 text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl md:text-5xl">
                   <span className="mr-3 text-accent">//</span>

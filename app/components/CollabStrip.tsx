@@ -174,7 +174,8 @@ export default function CollabStrip({
               >
                 {active.org}
               </h4>
-              {active.category && (
+              {active.category &&
+                active.category.trim().toLowerCase() !== "security research" && (
                 <span className="w-fit rounded-full border border-border px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-muted">
                   {active.category}
                 </span>
